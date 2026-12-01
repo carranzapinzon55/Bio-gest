@@ -36,7 +36,7 @@ class DashboardController extends Controller
             $q->where('nombre_rol', 'Cliente');
         })->where('estado', 'Activo')->count();
 
-        $alertasStock = Producto::whereColumn('stock', '<=', 'stock_minimo')->count();
+        $alertasStock = Producto::alertaStock()->count();
 
         $kpis = [
             'ingresos_mes'       => $ingresosMes,
@@ -81,8 +81,8 @@ class DashboardController extends Controller
             ->get();
 
         // 5. Tabla Inferior 2: "Alertas de Stock Bajo" (productos con stock <= stock_minimo y barra de nivel)
-        $productosBajoStock = Producto::with('categoria')
-            ->whereColumn('stock', '<=', 'stock_minimo')
+        $productosBajoStock = Producto::alertaStock()
+            ->with('categoria')
             ->orderBy('stock')
             ->get();
 

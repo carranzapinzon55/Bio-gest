@@ -10,13 +10,8 @@
                 Ajustes del Sistema
             </h1>
             <p style="margin:4px 0 0 0; color:#6b7280; font-size:0.88rem;">
-                Parámetros comerciales, cálculo de envíos, perfil administrativo y copias de seguridad de <strong>TENEBRIOS GOLD</strong>.
+                Parámetros comerciales, cálculo de envíos, perfil administrativo y herramientas de <strong>TENEBRIOS GOLD</strong>.
             </p>
-        </div>
-        <div class="admin-header-actions" style="display:flex; gap:10px; flex-wrap:wrap;">
-            <a href="{{ route('admin.ajustes.respaldo.sql') }}" class="tg-btn-dark admin-mobile-full-btn" style="background:#0f172a; border-color:#334155;" title="Exportar volcado completo de tablas y registros MySQL">
-                <i class="fa-solid fa-database" style="color:#e6a100;"></i> Descargar respaldo (.sql)
-            </a>
         </div>
     </div>
 
@@ -133,7 +128,7 @@
             </form>
         </div>
 
-        <!-- TARJETA 2: PERFIL DE ADMINISTRADOR Y RESPALDO BASE DE DATOS -->
+        <!-- TARJETA 2: PERFIL DE ADMINISTRADOR Y HERRAMIENTAS DE MANTENIMIENTO -->
         <div style="display:flex; flex-direction:column; gap:24px; min-width:0;">
 
             <!-- Perfil del Administrador Autenticado -->
@@ -211,14 +206,25 @@
                         </form>
                     </div>
 
-                    <!-- Botón 2: Descargar resumen de catálogo y precios -->
+                    <!-- Botón 2: Catálogo comercial en PDF listo para entregar al cliente -->
                     <div class="admin-tool-row" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:#f8fafc; padding:12px 14px; border-radius:8px; border:1px solid #e2e8f0;">
                         <div style="min-width:0; flex:1;">
-                            <strong style="font-size:0.86rem; color:#111111; display:block;">Descargar resumen general de catálogo y precios</strong>
-                            <span style="font-size:0.76rem; color:#64748b;">Exporta la lista de productos vigentes, existencias y precios compatible con Excel.</span>
+                            <strong style="font-size:0.86rem; color:#111111; display:block;">Descargar catálogo comercial para clientes</strong>
+                            <span style="font-size:0.76rem; color:#64748b;">PDF con fotos, beneficios, precios vigentes, WhatsApp y condiciones de envío gratis.</span>
                         </div>
-                        <a href="{{ route('admin.ajustes.catalogo.precios') }}" class="tg-btn-gold" style="padding:8px 14px; font-size:0.82rem; white-space:nowrap; text-decoration:none;">
-                            <i class="fa-solid fa-file-excel"></i> Descargar Catálogo
+                        <a href="{{ route('admin.ajustes.catalogo.pdf') }}" class="tg-btn-gold" style="padding:8px 14px; font-size:0.82rem; white-space:nowrap; text-decoration:none;">
+                            <i class="fa-solid fa-file-pdf"></i> Descargar Catálogo
+                        </a>
+                    </div>
+
+                    <!-- Botón 3: Vista previa de la tienda pública -->
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:#f8fafc; padding:12px 14px; border-radius:8px; border:1px solid #e2e8f0;">
+                        <div>
+                            <strong style="font-size:0.86rem; color:#111111; display:block;">Vista Previa de la Tienda Pública</strong>
+                            <span style="font-size:0.76rem; color:#64748b;">Abre la tienda en una pestaña nueva para verificar precios y envíos actualizados.</span>
+                        </div>
+                        <a href="{{ route('home') }}" target="_blank" rel="noopener noreferrer" class="tg-btn-dark" style="padding:8px 14px; font-size:0.82rem; white-space:nowrap; text-decoration:none;">
+                            <i class="fa-solid fa-store" style="color:#e6a100;"></i> Ver Tienda Pública
                         </a>
                     </div>
                 </div>

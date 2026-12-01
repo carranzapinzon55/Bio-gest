@@ -50,9 +50,6 @@
                                     {{ $rol['badge'] }}
                                 </span>
                             </div>
-                            <div style="color:#64748b; font-size:0.8rem; margin-top:2px;">
-                                ID Rol: <strong>#{{ $rol['id_rol'] }}</strong>
-                            </div>
                         </div>
 
                         <!-- Conteo Real de Usuarios -->
@@ -87,12 +84,12 @@
                     <i class="fa-solid fa-file-shield" style="color:#e6a100;"></i> Políticas de Seguridad, Privacidad y Uso
                 </h2>
                 <span style="font-size:0.75rem; background:#fef3c7; color:#92400e; padding:3px 8px; border-radius:999px; font-weight:700;">
-                    Almacenado en MySQL
+                    Configuración Activa
                 </span>
             </div>
 
             <p style="color:#64748b; font-size:0.84rem; margin-bottom:18px;">
-                Estas directrices normativas se aplican a nivel institucional en <strong>BIO-GEST</strong>. Puedes editar y guardar los términos actualizados directamente en la base de datos:
+                Estas directrices normativas se aplican a nivel institucional en <strong>BIO-GEST</strong>. Puedes editar y guardar los términos actualizados de forma inmediata:
             </p>
 
             <form action="{{ route('admin.seguridad.politicas.update') }}" method="POST">
@@ -136,7 +133,7 @@
 
                 <div style="text-align:right;">
                     <button type="submit" class="tg-btn-dark" style="padding:10px 22px;">
-                        <i class="fa-solid fa-floppy-disk"></i> Guardar Políticas en Base de Datos
+                        <i class="fa-solid fa-floppy-disk"></i> Guardar Políticas Institucionales
                     </button>
                 </div>
             </form>

@@ -184,8 +184,7 @@ Route::middleware(['auth', 'role:Administrador'])->prefix('admin')->name('admin.
     Route::get('/ajustes', [AjusteAdminController::class, 'index'])->name('ajustes.index');
     Route::post('/ajustes', [AjusteAdminController::class, 'update'])->name('ajustes.update');
     Route::post('/ajustes/limpiar-cache', [AjusteAdminController::class, 'limpiarCacheTienda'])->name('ajustes.limpiar.cache');
-    Route::get('/ajustes/catalogo-precios', [AjusteAdminController::class, 'descargarCatalogoPrecios'])->name('ajustes.catalogo.precios');
-    Route::get('/ajustes/respaldo-sql', [AjusteAdminController::class, 'descargarRespaldoSql'])->name('ajustes.respaldo.sql');
+    Route::get('/ajustes/catalogo-comercial-pdf', [AjusteAdminController::class, 'descargarCatalogoComercial'])->name('ajustes.catalogo.pdf');
 
     // 12. Mi Perfil del Administrador
     Route::get('/perfil', [AjusteAdminController::class, 'perfil'])->name('perfil.index');

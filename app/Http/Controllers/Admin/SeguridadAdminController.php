@@ -63,7 +63,7 @@ class SeguridadAdminController extends Controller
         $politicas = [
             'politica_contrasenas_sesiones' => Configuracion::get(
                 'politica_contrasenas_sesiones',
-                "• Longitud mínima de contraseña: 6 a 8 caracteres incluyendo mayúsculas y caracteres numéricos.\n• Expiración automática de sesiones inactivas tras 120 minutos.\n• Cifrado obligatorio de credenciales mediante Bcrypt / Argon2.\n• Bloqueo preventivo de sesión ante múltiples intentos erróneos."
+                "• Longitud mínima de contraseña: 6 a 8 caracteres incluyendo mayúsculas y caracteres numéricos.\n• Expiración automática de sesiones inactivas tras 120 minutos.\n• Cifrado seguro de contraseñas y protección de credenciales.\n• Bloqueo preventivo de sesión ante múltiples intentos erróneos."
             ),
             'politica_datos_personales' => Configuracion::get(
                 'politica_datos_personales',
@@ -75,7 +75,7 @@ class SeguridadAdminController extends Controller
             ),
             'politica_control_acceso' => Configuracion::get(
                 'politica_control_acceso',
-                "• Modelo estricto de dos roles: Administrador (id_rol=1) y Cliente (id_rol=2).\n• Administrador: acceso total a gestión de catálogo, inventario, pedidos, analítica, ajustes y soporte.\n• Cliente: autoservicio en tienda pública, carrito, pago seguro y seguimiento de sus pedidos.\n• Separación de privilegios sin roles intermedios no autorizados."
+                "• Modelo estricto de dos roles: Administrador y Cliente.\n• Administrador: acceso total a gestión de catálogo, inventario, pedidos, analítica, ajustes y soporte.\n• Cliente: autoservicio en tienda pública, carrito, pago seguro y seguimiento de sus pedidos.\n• Separación de privilegios sin roles intermedios no autorizados."
             ),
         ];
 
@@ -140,6 +140,6 @@ class SeguridadAdminController extends Controller
         );
 
         return redirect()->route('admin.seguridad.index')
-            ->with('success', 'Las políticas de seguridad, privacidad y uso se actualizaron exitosamente en MySQL.');
+            ->with('success', 'Las políticas de seguridad, privacidad y uso se actualizaron exitosamente.');
     }
 }

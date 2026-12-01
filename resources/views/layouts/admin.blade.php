@@ -211,12 +211,6 @@
                     <strong style="color:#111111;">BIO-GEST</strong> · 2026<br>
                     <small>Tenebrios Gold S.A.S.</small>
                 </div>
-                <form action="{{ route('logout') }}" method="POST" style="margin:0;">
-                    @csrf
-                    <button type="submit" class="btn-logout-nav" title="Cerrar sesión">
-                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
-                    </button>
-                </form>
             </div>
         </aside>
 
@@ -246,16 +240,16 @@
                         <span class="topbar-action-label">Ver Tienda</span>
                     </a>
 
-                    <a href="{{ route('admin.perfil.index') }}" class="admin-user-pill" title="Mi Perfil ({{ auth()->user()->nombre ?? 'Administrador' }})" aria-label="Mi Perfil de {{ auth()->user()->nombre ?? 'Administrador' }}">
+                    <a href="{{ route('admin.perfil.index') }}" class="admin-user-pill admin-user-badge" title="Mi Perfil ({{ auth()->user()->nombre ?? 'Administrador' }})" aria-label="Mi Perfil de {{ auth()->user()->nombre ?? 'Administrador' }}">
                         <span class="avatar">
                             {{ strtoupper(substr(auth()->user()->nombre ?? 'A', 0, 1)) }}
                         </span>
                         <span class="topbar-user-name">{{ auth()->user()->nombre ?? 'Administrador' }}</span>
                     </a>
 
-                    <form action="{{ route('logout') }}" method="POST" style="margin:0;">
+                    <form id="adminLogoutForm" action="{{ route('logout') }}" method="POST" style="margin:0;">
                         @csrf
-                        <button type="submit" class="btn-logout-nav" title="Cerrar sesión" aria-label="Cerrar sesión">
+                        <button type="button" class="btn-logout-nav" title="Cerrar sesión" aria-label="Cerrar sesión" onclick="abrirModalLogout('adminLogoutForm')">
                             <i class="fa-solid fa-power-off" aria-hidden="true"></i>
                             <span class="topbar-action-label">Salir</span>
                         </button>
@@ -284,55 +278,115 @@
         </div>
     </div>
 
-    <!-- Control accesible del sidebar móvil -->
+    <!-- Modal de Confirmación de Cierre de Sesión -->
+    <div id="modalConfirmarLogout" class="tg-logout-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="logoutModalTitle">
+        <div class="tg-logout-modal">
+            <div style="width:52px; height:52px; margin:0 auto 14px; border-radius:50%; background:#fdf8f0; border:1px solid #fde68a; color:#e6a100; display:flex; align-items:center; justify-content:center; font-size:1.35rem;">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </div>
+            <h3 id="logoutModalTitle" style="margin:0 0 8px; font-size:1.15rem; font-weight:800; color:#111111;">
+                Cerrar sesión
+            </h3>
+            <p style="margin:0 0 22px; color:#6b7280; font-size:0.9rem; line-height:1.5;">
+                ¿Estás seguro de que deseas cerrar sesión?
+            </p>
+            <div style="display:flex; gap:10px; justify-content:center;">
+                <button type="button" onclick="cerrarModalLogout()" style="flex:1; padding:10px 16px; border-radius:8px; border:1px solid #d1d5db; background:#f8f9fa; color:#374151; font-weight:700; cursor:pointer;">
+                    Cancelar
+                </button>
+                <button type="button" onclick="confirmarLogoutSubmit()" style="flex:1; padding:10px 16px; border-radius:8px; border:none; background:#111111; color:#e6a100; font-weight:700; cursor:pointer;">
+                    Sí, cerrar sesión
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Control accesible del sidebar móvil y modal de cierre de sesión -->
     <script>
+        let logoutFormTargetId = null;
+
+        function abrirModalLogout(formId) {
+            logoutFormTargetId = formId || 'adminLogoutForm';
+            const modal = document.getElementById('modalConfirmarLogout');
+            if (modal) {
+                modal.classList.add('active');
+            }
+        }
+
+        function cerrarModalLogout() {
+            const modal = document.getElementById('modalConfirmarLogout');
+            if (modal) {
+                modal.classList.remove('active');
+            }
+            logoutFormTargetId = null;
+        }
+
+        function confirmarLogoutSubmit() {
+            const form = document.getElementById(logoutFormTargetId || 'adminLogoutForm');
+            if (form) {
+                form.submit();
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', function () {
             const sidebar = document.getElementById('adminSidebar');
             const toggleBtn = document.getElementById('adminMenuToggle');
             const closeBtn = document.getElementById('adminSidebarClose');
             const backdrop = document.getElementById('adminSidebarBackdrop');
 
-            if (!sidebar || !toggleBtn || !backdrop) return;
+            if (sidebar && toggleBtn && backdrop) {
+                const setSidebarOpen = (isOpen) => {
+                    sidebar.classList.toggle('open', isOpen);
+                    backdrop.classList.toggle('open', isOpen);
+                    document.body.classList.toggle('admin-sidebar-open', isOpen);
+                    toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                    backdrop.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+                };
 
-            const setSidebarOpen = (isOpen) => {
-                sidebar.classList.toggle('open', isOpen);
-                backdrop.classList.toggle('open', isOpen);
-                document.body.classList.toggle('admin-sidebar-open', isOpen);
-                toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-                backdrop.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
-            };
-
-            toggleBtn.addEventListener('click', () => {
-                setSidebarOpen(!sidebar.classList.contains('open'));
-            });
-
-            if (closeBtn) {
-                closeBtn.addEventListener('click', () => {
-                    setSidebarOpen(false);
-                    toggleBtn.focus();
+                toggleBtn.addEventListener('click', () => {
+                    setSidebarOpen(!sidebar.classList.contains('open'));
                 });
-            }
 
-            backdrop.addEventListener('click', () => setSidebarOpen(false));
+                if (closeBtn) {
+                    closeBtn.addEventListener('click', () => {
+                        setSidebarOpen(false);
+                        toggleBtn.focus();
+                    });
+                }
 
-            sidebar.querySelectorAll('.sidebar-menu a').forEach((link) => {
-                link.addEventListener('click', () => {
-                    if (window.innerWidth <= 768) {
+                backdrop.addEventListener('click', () => setSidebarOpen(false));
+
+                sidebar.querySelectorAll('.sidebar-menu a').forEach((link) => {
+                    link.addEventListener('click', () => {
+                        if (window.innerWidth <= 768) {
+                            setSidebarOpen(false);
+                        }
+                    });
+                });
+
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && sidebar.classList.contains('open')) {
+                        setSidebarOpen(false);
+                        toggleBtn.focus();
+                    }
+                });
+
+                window.addEventListener('resize', () => {
+                    if (window.innerWidth > 768 && sidebar.classList.contains('open')) {
                         setSidebarOpen(false);
                     }
                 });
-            });
+            }
 
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && sidebar.classList.contains('open')) {
-                    setSidebarOpen(false);
-                    toggleBtn.focus();
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    cerrarModalLogout();
                 }
             });
 
-            window.addEventListener('resize', () => {
-                if (window.innerWidth > 768 && sidebar.classList.contains('open')) {
-                    setSidebarOpen(false);
+            document.getElementById('modalConfirmarLogout')?.addEventListener('click', function (e) {
+                if (e.target === this) {
+                    cerrarModalLogout();
                 }
             });
         });

@@ -143,7 +143,7 @@
                 <span class="kpi-value" style="color:{{ $productosBajaRotacion > 0 ? '#dc2626' : '#111111' }};">{{ $productosBajaRotacion }}</span>
                 <span class="kpi-subtext" style="color:{{ $productosBajaRotacion > 0 ? '#dc2626' : '#047857' }}; font-weight:600;">
                     <i class="fa-solid {{ $productosBajaRotacion > 0 ? 'fa-triangle-exclamation' : 'fa-check-double' }}"></i>
-                    {{ $productosBajaRotacion > 0 ? 'Productos sin ventas en el período' : 'Todos con rotación activa' }}
+                    {{ $productosBajaRotacion > 0 ? 'Productos sin ventas' : 'Todos con rotación activa' }}
                 </span>
             </div>
         </div>

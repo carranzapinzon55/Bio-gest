@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\View;
 use App\Models\Producto;
@@ -21,10 +22,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Paginación global sin Tailwind: se usa la vista Bootstrap 5 personalizada de Tenebrios Gold.
+        Paginator::useBootstrapFive();
+
         // Compartir conteo de alertas de stock bajo con todas las vistas administrativas
         View::composer(['layouts.admin', 'layouts.app', 'admin.*'], function ($view) {
             try {
-                $conteoAlertasStock = Producto::whereColumn('stock', '<=', 'stock_minimo')->count();
+                $conteoAlertasStock = Producto::alertaStock()->count();
             } catch (\Throwable $e) {
                 $conteoAlertasStock = 0;
             }

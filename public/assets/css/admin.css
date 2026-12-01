@@ -371,7 +371,8 @@ svg {
     color: var(--tg-dark);
 }
 
-.admin-user-pill {
+.admin-user-pill,
+.admin-user-badge {
     display: inline-flex;
     align-items: center;
     gap: 9px;
@@ -384,12 +385,16 @@ svg {
     color: var(--tg-dark);
     text-decoration: none;
     white-space: nowrap;
-    transition: border-color 0.2s, background-color 0.2s;
+    cursor: pointer;
+    transition: all 0.2s ease;
 }
 
-.admin-user-pill:hover {
-    border-color: var(--tg-gold);
+.admin-user-pill:hover,
+.admin-user-badge:hover {
     background-color: var(--tg-cream);
+    border-color: var(--tg-gold);
+    color: var(--tg-dark);
+    box-shadow: 0 2px 6px rgba(230, 161, 0, 0.18);
 }
 
 .admin-user-pill .avatar {
@@ -742,14 +747,16 @@ svg {
     -webkit-overflow-scrolling: touch;
 }
 
-.custom-table {
+.custom-table,
+.tg-table {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
     font-size: 0.86rem;
 }
 
-.custom-table th {
+.custom-table th,
+.tg-table th {
     background-color: #f9fafb;
     color: #4b5563;
     font-weight: 700;
@@ -762,15 +769,46 @@ svg {
     white-space: nowrap;
 }
 
-.custom-table td {
+.custom-table td,
+.tg-table td {
     padding: 12px 14px;
     border-bottom: 1px solid var(--tg-border-light);
     color: #374151;
     vertical-align: middle;
 }
 
-.custom-table tbody tr:hover td {
+.custom-table tbody tr:hover td,
+.tg-table tbody tr:hover td {
     background-color: #fafbfc;
+}
+
+/* Modal de Confirmación de Cierre de Sesión */
+.tg-logout-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 17, 17, 0.55);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+    padding: 20px;
+}
+
+.tg-logout-modal-overlay.active {
+    display: flex;
+}
+
+.tg-logout-modal {
+    background: #ffffff;
+    border: 1px solid var(--tg-border);
+    border-top: 4px solid var(--tg-gold);
+    border-radius: 12px;
+    max-width: 420px;
+    width: 100%;
+    padding: 26px 24px 22px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
+    text-align: center;
 }
 
 /* ==========================================================================
@@ -1314,4 +1352,89 @@ svg {
         padding-left: 14px;
         padding-right: 14px;
     }
+}
+
+/* ==========================================================================
+   PAGINACIÓN GLOBAL (SIN TAILWIND) · TENEBRIOS GOLD
+   ========================================================================== */
+nav[role="navigation"] svg,
+.pagination svg {
+    width: 16px !important;
+    height: 16px !important;
+    display: inline-block;
+    flex-shrink: 0;
+    vertical-align: middle;
+}
+
+.tg-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pagination .page-item {
+    margin: 0;
+}
+
+.pagination .page-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    color: #111111;
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    transition: all 0.18s ease;
+}
+
+.pagination .page-link:hover {
+    background-color: #fdf8f0;
+    border-color: #e6a100;
+    color: #b45309;
+}
+
+.pagination .page-item.active .page-link,
+.pagination .page-item.active .page-link:hover {
+    background-color: #e6a100;
+    border-color: #e6a100;
+    color: #111111;
+    font-weight: 800;
+}
+
+.pagination .page-item.disabled .page-link {
+    background-color: #f8f9fa;
+    border-color: #e5e7eb;
+    color: #9ca3af;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.pagination-info {
+    margin: 0;
+    color: #6b7280;
+    font-size: 0.8rem;
+}
+
+.pagination-info strong {
+    color: #111111;
 }

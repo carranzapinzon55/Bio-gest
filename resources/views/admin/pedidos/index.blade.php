@@ -5,13 +5,13 @@
 
 @section('content')
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px; margin-bottom:20px;">
-        <div>
+        <div style="flex:1 1 300px; min-width:0;">
             <h1 style="margin:0; font-size:1.45rem; color:#111111;">Gestión de Pedidos</h1>
             <p style="margin:4px 0 0 0; color:#6b7280; font-size:0.9rem;">
-                Consulta los pedidos recibidos desde MySQL, avanza estados a un clic y gestiona inventario en tiempo real
+                Gestiona y da seguimiento a los pedidos realizados en la tienda
             </p>
         </div>
-        <a href="{{ route('admin.estadisticas') }}" class="tg-btn-gold">
+        <a href="{{ route('admin.estadisticas') }}" class="tg-btn-gold" style="white-space:nowrap; flex-shrink:0;">
             <i class="fa-solid fa-chart-line"></i> Estadísticas y Reportes
         </a>
     </div>
@@ -243,7 +243,7 @@
                             @empty
                                 <tr>
                                     <td colspan="7" style="text-align:center; padding:28px; color:#6b7280;">
-                                        No se encontraron pedidos registrados en MySQL.
+                                        No se encontraron pedidos registrados.
                                     </td>
                                 </tr>
                             @endforelse
@@ -407,7 +407,7 @@
                                 </select>
                             </div>
                             <button type="submit" class="tg-btn-gold" style="width:100%; justify-content:center; padding:10px;">
-                                <i class="fa-solid fa-floppy-disk"></i> Guardar Cambios en MySQL
+                                <i class="fa-solid fa-floppy-disk"></i> Guardar Cambios
                             </button>
                         </form>
                     </div>
