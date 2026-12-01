@@ -249,9 +249,14 @@ class AjusteAdminController extends Controller
                 return self::$imagenesCache[$clave] = null;
             }
 
+            $tieneGd = extension_loaded('gd');
+            if (!$tieneGd && $mime !== 'image/jpeg') {
+                return self::$imagenesCache[$clave] = null;
+            }
+
             $bytes = null;
             $mimeSalida = $mime;
-            if ($info[0] > $anchoMaximo) {
+            if ($tieneGd && $info[0] > $anchoMaximo) {
                 $nuevoAncho = $anchoMaximo;
                 $nuevoAlto  = max(1, (int) round($info[1] * ($anchoMaximo / $info[0])));
 

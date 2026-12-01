@@ -8,17 +8,17 @@
         <div class="carousel-track">
             <div class="carousel-slide active">
                 <div class="banner-content logo-banner">
-                    <img src="{{ asset('assets/img/LOGO PNG.png') }}" alt="Tenebrios Gold Logo">
+                    <img src="{{ asset('assets/img/LOGO PNG.png') }}" alt="Tenebrios Gold Logo" fetchpriority="high" decoding="async">
                 </div>
             </div>
             <div class="carousel-slide">
                 <div class="placeholder-box banner">
-                    <img src="{{ asset('assets/img/Tenebrios_img.png') }}" alt="Larvas de Tenebrio Molitor">
+                    <img src="{{ asset('assets/img/Tenebrios_img.png') }}" alt="Larvas de Tenebrio Molitor" loading="lazy" decoding="async">
                 </div>
             </div>
             <div class="carousel-slide">
                 <div class="placeholder-box banner">
-                    <img src="{{ asset('assets/img/Dubias_img.png') }}" alt="Alimento Vivo para Reptiles y Aves">
+                    <img src="{{ asset('assets/img/Dubias_img.png') }}" alt="Alimento Vivo para Reptiles y Aves" loading="lazy" decoding="async">
                 </div>
             </div>
         </div>
@@ -54,9 +54,9 @@
     <!-- CARRUSEL 2 - Secundario -->
     <section class="carousel-container secondary-carousel" id="carousel2">
         <div class="carousel-track">
-            <div class="carousel-slide active"><div class="placeholder-box banner"><img src="{{ asset('assets/img/oferta_2.jfif') }}" alt="Ofertas Tenebrios Gold"></div></div>
-            <div class="carousel-slide"><div class="placeholder-box banner"><img src="{{ asset('assets/img/oferta_1.jfif') }}" alt="Ofertas Tenebrios Gold"></div></div>
-            <div class="carousel-slide"><div class="placeholder-box banner"><img src="{{ asset('assets/img/oferta_3.jfif') }}" alt="Ofertas Tenebrios Gold"></div></div>
+            <div class="carousel-slide active"><div class="placeholder-box banner"><img src="{{ asset('assets/img/oferta_2.jfif') }}" alt="Ofertas Tenebrios Gold" loading="lazy" decoding="async"></div></div>
+            <div class="carousel-slide"><div class="placeholder-box banner"><img src="{{ asset('assets/img/oferta_1.jfif') }}" alt="Ofertas Tenebrios Gold" loading="lazy" decoding="async"></div></div>
+            <div class="carousel-slide"><div class="placeholder-box banner"><img src="{{ asset('assets/img/oferta_3.jfif') }}" alt="Ofertas Tenebrios Gold" loading="lazy" decoding="async"></div></div>
         </div>
         <button class="carousel-btn prev"><i class="fas fa-chevron-left"></i></button>
         <button class="carousel-btn next"><i class="fas fa-chevron-right"></i></button>
@@ -108,6 +108,8 @@
                         <img src="{{ asset('assets/img/' . ($producto->imagen ?? 'Tenebrios_img.png')) }}"
                              alt="{{ $producto->nombre_producto }}"
                              class="cat-img"
+                             loading="lazy"
+                             decoding="async"
                              onerror="this.src='{{ asset('assets/img/Tenebrios_img.png') }}'">
                         <h3>{{ $producto->nombre_producto }}</h3>
                         <p style="text-align:center; color:#777; font-size:0.9rem; margin:8px 0;">
@@ -135,19 +137,19 @@
         <h2>Categorías populares</h2>
         <div class="categories-grid">
             <a href="{{ route('catalogo.index') }}" class="cat-card">
-                <img src="{{ asset('assets/img/Tenebrios_img.png') }}" alt="Tenebrios" class="cat-img">
+                <img src="{{ asset('assets/img/Tenebrios_img.png') }}" alt="Tenebrios" class="cat-img" loading="lazy" decoding="async">
                 <h3>Tenebrios (Larvas y Semilla)</h3>
             </a>
             <a href="{{ route('catalogo.index') }}" class="cat-card">
-                <img src="{{ asset('assets/img/Zophobas_img.png') }}" alt="Zophobas" class="cat-img">
+                <img src="{{ asset('assets/img/Zophobas_img.png') }}" alt="Zophobas" class="cat-img" loading="lazy" decoding="async">
                 <h3>Zophobas</h3>
             </a>
             <a href="{{ route('catalogo.index') }}" class="cat-card">
-                <img src="{{ asset('assets/img/Dubias_img.png') }}" alt="Cucarachas Dubia" class="cat-img">
+                <img src="{{ asset('assets/img/Dubias_img.png') }}" alt="Cucarachas Dubia" class="cat-img" loading="lazy" decoding="async">
                 <h3>Cucarachas Dubia</h3>
             </a>
             <a href="{{ route('catalogo.index') }}" class="cat-card">
-                <img src="{{ asset('assets/img/Combos_img.png') }}" alt="Combo alimentos" class="cat-img">
+                <img src="{{ asset('assets/img/Combos_img.png') }}" alt="Combo alimentos" class="cat-img" loading="lazy" decoding="async">
                 <h3>Kits y Combos de Cría</h3>
             </a>
         </div>
@@ -157,7 +159,7 @@
     <section class="newsletter">
         <div class="news-left">
             <div class="placeholder-box small-square">
-                <img src="{{ asset('assets/img/pro.jfif') }}" alt="Vuélvete pro">
+                <img src="{{ asset('assets/img/pro.jfif') }}" alt="Vuélvete pro" loading="lazy" decoding="async">
             </div>
             <div class="news-text">
                 <h3>Recibe novedades y promociones</h3>

@@ -16,7 +16,10 @@ class Pedido extends Model
         'numero_pedido',
         'id_usuario',
         'id_direccion',
+        'id_promocion',
+        'nombre_promocion',
         'subtotal',
+        'descuento',
         'costo_envio',
         'total',
         'metodo_pago',
@@ -30,6 +33,7 @@ class Pedido extends Model
 
     protected $casts = [
         'subtotal'     => 'decimal:2',
+        'descuento'    => 'decimal:2',
         'costo_envio'  => 'decimal:2',
         'total'        => 'decimal:2',
         'fecha_pedido' => 'datetime',

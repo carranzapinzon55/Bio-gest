@@ -194,7 +194,7 @@
         @forelse($productos as $producto)
             <div class="product-card" onclick="window.location.href='{{ url('/productos/' . $producto->id_producto) }}'">
                 <div style="height:190px; background:#fafafa; display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative;">
-                    <img src="{{ asset('assets/img/' . ($producto->imagen ?? 'Tenebrios_img.png')) }}" alt="{{ $producto->nombre_producto }}" style="max-height:100%; max-width:100%; object-fit:contain;" onerror="this.src='{{ asset('assets/img/Tenebrios_img.png') }}';">
+                    <img src="{{ asset('assets/img/' . ($producto->imagen ?? 'Tenebrios_img.png')) }}" alt="{{ $producto->nombre_producto }}" loading="{{ $loop->index >= 4 ? 'lazy' : 'eager' }}" decoding="async" style="max-height:100%; max-width:100%; object-fit:contain;" onerror="this.src='{{ asset('assets/img/Tenebrios_img.png') }}';">
                     @if($producto->stock <= 0)
                         <span style="position:absolute; top:10px; right:10px; background:#ef4444; color:#fff; font-size:0.75rem; font-weight:700; padding:3px 8px; border-radius:6px;">Agotado</span>
                     @endif

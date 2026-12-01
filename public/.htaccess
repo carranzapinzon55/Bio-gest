@@ -19,3 +19,15 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# Compresión GZIP para acelerar transferencia por red / túnel móvil
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json image/svg+xml
+</IfModule>
+
+# Caché en navegador para imágenes, estilos y scripts estáticos
+<IfModule mod_headers.c>
+    <FilesMatch "\.(ico|jpg|jpeg|jfif|png|gif|webp|svg|css|js|woff|woff2|ttf)$">
+        Header set Cache-Control "public, max-age=604800, immutable"
+    </FilesMatch>
+</IfModule>

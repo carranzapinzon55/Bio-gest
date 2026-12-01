@@ -121,7 +121,10 @@ return new class extends Migration
             $table->string('numero_pedido', 20)->unique()->nullable();
             $table->unsignedInteger('id_usuario');
             $table->unsignedInteger('id_direccion')->nullable();
+            $table->unsignedInteger('id_promocion')->nullable();
+            $table->string('nombre_promocion', 150)->nullable();
             $table->decimal('subtotal', 10, 2)->default(0.00);
+            $table->decimal('descuento', 10, 2)->default(0.00);
             $table->decimal('costo_envio', 10, 2)->default(0.00);
             $table->decimal('total', 10, 2);
             $table->string('metodo_pago', 50)->default('Contraentrega');

@@ -405,22 +405,44 @@ class EstadisticaAdminController extends Controller
         $d = $this->obtenerDatosReporte($request);
 
         if (class_exists('\Barryvdh\DomPDF\Facade\Pdf')) {
-            $logoPath = public_path('assets/img/LOGO PNG.png');
-            if (!file_exists($logoPath)) {
-                $logoPath = public_path('assets/img/Logo.jpeg');
-            }
-            $logoBase64 = null;
-            if (file_exists($logoPath)) {
-                $mime = mime_content_type($logoPath) ?: 'image/png';
-                $logoBase64 = 'data:' . $mime . ';base64,' . base64_encode(file_get_contents($logoPath));
-            }
-            $data = array_merge($d, ['logoBase64' => $logoBase64]);
-            $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('admin.estadisticas.pdf_report', $data)
-                ->setPaper('a4', 'portrait')
-                ->setOption(['isHtml5ParserEnabled' => true, 'isRemoteEnabled' => true]);
+            try {
+                $tieneGd = extension_loaded('gd');
+                $logoPath = $tieneGd
+                    ? public_path('assets/img/LOGO PNG.png')
+                    : public_path('assets/img/Logo.jpeg');
 
-            $fileName = "reporte_ejecutivo_biogest_{$d['fechaInicio']}_al_{$d['fechaFin']}.pdf";
-            return $pdf->download($fileName);
+                if (!file_exists($logoPath)) {
+                    $logoPath = public_path('assets/img/Logo.jpeg');
+                }
+
+                $logoBase64 = null;
+                if (file_exists($logoPath)) {
+                    $mime = mime_content_type($logoPath) ?: 'image/jpeg';
+                    if ($tieneGd || $mime === 'image/jpeg') {
+                        $logoBase64 = 'data:' . $mime . ';base64,' . base64_encode(file_get_contents($logoPath));
+                    }
+                }
+
+                $data = array_merge($d, ['logoBase64' => $logoBase64]);
+                $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('admin.estadisticas.pdf_report', $data)
+                    ->setPaper('a4', 'portrait')
+                    ->setOption(['isHtml5ParserEnabled' => true, 'isRemoteEnabled' => true]);
+
+                $fileName = "reporte_ejecutivo_biogest_{$d['fechaInicio']}_al_{$d['fechaFin']}.pdf";
+                return $pdf->download($fileName);
+            } catch (\Throwable $e) {
+                try {
+                    $data = array_merge($d, ['logoBase64' => null]);
+                    $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('admin.estadisticas.pdf_report', $data)
+                        ->setPaper('a4', 'portrait')
+                        ->setOption(['isHtml5ParserEnabled' => true, 'isRemoteEnabled' => true]);
+
+                    $fileName = "reporte_ejecutivo_biogest_{$d['fechaInicio']}_al_{$d['fechaFin']}.pdf";
+                    return $pdf->download($fileName);
+                } catch (\Throwable $inner) {
+                    // Fallback limpio al generador PDF nativo en PHP puro
+                }
+            }
         }
 
         $pdfBinary = $this->buildNativePdf($d);

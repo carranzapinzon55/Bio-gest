@@ -7,6 +7,7 @@
     <title>@yield('title', 'Tenebrios Gold | BIO-GEST')</title>
 
     <!-- Librería de íconos FontAwesome -->
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     @if(request()->is('admin*'))
@@ -543,7 +544,7 @@
         <header class="main-header">
             <a href="{{ route('home') }}" class="logo-area">
                 <div class="placeholder-box logo-img logo-placeholder">
-                    <img src="{{ asset('assets/img/LOGO PNG.png') }}" alt="Logo Tenebrios Gold" class="logo-img">
+                    <img src="{{ asset('assets/img/LOGO PNG.png') }}" alt="Logo Tenebrios Gold" class="logo-img" fetchpriority="high" decoding="async">
                 </div>
                 <div class="brand-text">
                     <h1>TENEBRIOS GOLD</h1>
@@ -639,7 +640,7 @@
             <div class="footer-top">
                 <div class="footer-col brand-col">
                     <div class="footer-logo-placeholder">
-                        <img src="{{ asset('assets/img/Logo.jpeg') }}" alt="Logo Tenebrios Gold" class="footer-logo">
+                        <img src="{{ asset('assets/img/Logo.jpeg') }}" alt="Logo Tenebrios Gold" class="footer-logo" loading="lazy" decoding="async">
                     </div>
                     <h4 class="footer-brand">TENEBRIOS <span>GOLD</span></h4>
                     <p>Alimento vivo y pie de cr&iacute;a con garant&iacute;a de llegada viva.</p>
@@ -807,7 +808,7 @@
                         data.productos.forEach(prod => {
                             html += `
                                 <a href="${prod.url}" style="display:flex; align-items:center; gap:12px; padding:10px 14px; text-decoration:none; color:#151515; border-bottom:1px solid #f1f5f9; transition:background 0.15s;" onmouseover="this.style.background='#fdf8f0'" onmouseout="this.style.background='transparent'">
-                                    <img src="${prod.imagen}" alt="${escapeHtml(prod.titulo)}" style="width:40px; height:40px; object-fit:contain; border-radius:6px; background:#f8fafc; border:1px solid #e2e8f0; flex-shrink:0;" onerror="this.src='/assets/img/Tenebrios_img.png'">
+                                    <img src="${prod.imagen}" alt="${escapeHtml(prod.titulo)}" loading="lazy" decoding="async" style="width:40px; height:40px; object-fit:contain; border-radius:6px; background:#f8fafc; border:1px solid #e2e8f0; flex-shrink:0;" onerror="this.src='/assets/img/Tenebrios_img.png'">
                                     <div style="flex:1; min-width:0;">
                                         <div style="font-weight:700; font-size:0.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(prod.titulo)}</div>
                                         <div style="font-size:0.8rem; color:#059669; font-weight:700;">${prod.subtitulo}</div>
@@ -913,6 +914,7 @@
             const checkUrl = "{{ route('auth.session.status') }}";
             const homeUrl = "{{ route('home') }}";
             setInterval(async function () {
+                if (document.hidden) return;
                 try {
                     const res = await fetch(checkUrl, {
                         headers: {
@@ -931,7 +933,7 @@
                 } catch (e) {
                     // Ignorar errores de red temporales
                 }
-            }, 4000);
+            }, 30000);
         })();
     </script>
     @endauth
