@@ -382,6 +382,20 @@
     @else
         <!-- Estilos Globales Tienda Pública Tenebrios Gold (#111111 y #e4b353) -->
         <link rel="stylesheet" href="{{ asset('assets/css/index_style.css') }}?v={{ file_exists(public_path('assets/css/index_style.css')) ? filemtime(public_path('assets/css/index_style.css')) : time() }}">
+        <style>
+            body:not(.admin-layout) {
+                display: flex;
+                flex-direction: column;
+                min-height: 100vh;
+                margin: 0;
+            }
+            body:not(.admin-layout) > main {
+                flex: 1 0 auto;
+            }
+            footer.main-footer {
+                margin-top: auto;
+            }
+        </style>
     @endif
     @stack('styles')
 </head>
@@ -558,9 +572,9 @@
                         <i class="far fa-user"></i>
                         <span>Hola, {{ strtok(auth()->user()->nombre, ' ') }}</span>
                     </a>
-                    <form action="{{ route('logout') }}" method="POST" style="display:inline; margin:0;">
+                    <form id="publicLogoutForm" action="{{ route('logout') }}" method="POST" style="display:inline; margin:0;">
                         @csrf
-                        <button type="submit" class="action-item" style="background:none; border:none; font-size:0.9rem; cursor:pointer; color:inherit; display:flex; align-items:center; gap:6px;">
+                        <button type="button" class="action-item" onclick="abrirModalLogoutApp('publicLogoutForm')" style="background:none; border:none; font-size:0.9rem; cursor:pointer; color:inherit; display:flex; align-items:center; gap:6px;">
                             <i class="fas fa-sign-out-alt"></i> Salir
                         </button>
                     </form>
@@ -571,12 +585,14 @@
                     </a>
                 @endauth
 
-                <a href="{{ route('carrito.index') }}" class="action-item cart-btn">
-                    <i class="fas fa-shopping-cart"></i>
-                    <span class="cart-count" id="cart-count">
-                        {{ session('carrito') ? collect(session('carrito'))->sum('cantidad') : 0 }}
-                    </span>
-                </a>
+                @if(!(auth()->check() && auth()->user()->esAdmin()))
+                    <a href="{{ route('carrito.index') }}" class="action-item cart-btn">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="cart-count" id="cart-count">
+                            {{ session('carrito') ? collect(session('carrito'))->sum('cantidad') : 0 }}
+                        </span>
+                    </a>
+                @endif
             </div>
         </header>
 
@@ -597,15 +613,22 @@
             </ul>
         </nav>
 
-        @if(session('success'))
-            <div style="background:#dcfce7; color:#15803d; padding:12px 5%; text-align:center; font-weight:600; border-bottom:2px solid #86efac;">
-                <i class="fas fa-check-circle"></i> {{ session('success') }}
-            </div>
-        @endif
-        @if(session('error'))
-            <div style="background:#fee2e2; color:#b91c1c; padding:12px 5%; text-align:center; font-weight:600; border-bottom:2px solid #fca5a5;">
-                <i class="fas fa-exclamation-triangle"></i> {{ session('error') }}
-            </div>
+        @if(!View::hasSection('ocultar_alertas_globales'))
+            @if(session('success'))
+                <div style="background:#dcfce7; color:#15803d; padding:12px 5%; text-align:center; font-weight:600; border-bottom:2px solid #86efac;">
+                    <i class="fas fa-check-circle"></i> {{ session('success') }}
+                </div>
+            @endif
+            @if(session('warning'))
+                <div style="background:#fef3c7; color:#92400e; padding:12px 5%; text-align:center; font-weight:600; border-bottom:2px solid #fcd34d;">
+                    <i class="fas fa-exclamation-circle"></i> {{ session('warning') }}
+                </div>
+            @endif
+            @if(session('error'))
+                <div style="background:#fee2e2; color:#b91c1c; padding:12px 5%; text-align:center; font-weight:600; border-bottom:2px solid #fca5a5;">
+                    <i class="fas fa-exclamation-triangle"></i> {{ session('error') }}
+                </div>
+            @endif
         @endif
 
         <main>
@@ -910,6 +933,53 @@
                 }
             }, 4000);
         })();
+    </script>
+    @endauth
+    @auth
+    <!-- Modal de Confirmación de Cierre de Sesión -->
+    <div id="modalConfirmarLogoutApp" style="position:fixed; inset:0; background:rgba(17,17,17,0.55); backdrop-filter:blur(2px); display:none; align-items:center; justify-content:center; z-index:99999; padding:20px;" role="dialog" aria-modal="true" aria-labelledby="logoutAppModalTitle">
+        <div style="background:#ffffff; border:1px solid #e5e7eb; border-top:4px solid #e6a100; border-radius:12px; max-width:420px; width:100%; padding:26px 24px 22px; box-shadow:0 20px 40px rgba(0,0,0,0.18); text-align:center;">
+            <div style="width:52px; height:52px; margin:0 auto 14px; border-radius:50%; background:#fdf8f0; border:1px solid #fde68a; color:#e6a100; display:flex; align-items:center; justify-content:center; font-size:1.35rem;">
+                <i class="fas fa-sign-out-alt"></i>
+            </div>
+            <h3 id="logoutAppModalTitle" style="margin:0 0 8px; font-size:1.15rem; font-weight:800; color:#111111;">
+                Cerrar sesión
+            </h3>
+            <p style="margin:0 0 22px; color:#6b7280; font-size:0.9rem; line-height:1.5;">
+                ¿Estás seguro de que deseas cerrar sesión?
+            </p>
+            <div style="display:flex; gap:10px; justify-content:center;">
+                <button type="button" onclick="cerrarModalLogoutApp()" style="flex:1; padding:10px 16px; border-radius:8px; border:1px solid #d1d5db; background:#f8f9fa; color:#374151; font-weight:700; cursor:pointer;">
+                    Cancelar
+                </button>
+                <button type="button" onclick="confirmarLogoutAppSubmit()" style="flex:1; padding:10px 16px; border-radius:8px; border:none; background:#111111; color:#e6a100; font-weight:700; cursor:pointer;">
+                    Sí, cerrar sesión
+                </button>
+            </div>
+        </div>
+    </div>
+    <script>
+        let logoutAppFormTargetId = null;
+        function abrirModalLogoutApp(formId) {
+            logoutAppFormTargetId = formId || 'publicLogoutForm';
+            const modal = document.getElementById('modalConfirmarLogoutApp');
+            if (modal) modal.style.display = 'flex';
+        }
+        function cerrarModalLogoutApp() {
+            const modal = document.getElementById('modalConfirmarLogoutApp');
+            if (modal) modal.style.display = 'none';
+            logoutAppFormTargetId = null;
+        }
+        function confirmarLogoutAppSubmit() {
+            const form = document.getElementById(logoutAppFormTargetId || 'publicLogoutForm');
+            if (form) form.submit();
+        }
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') cerrarModalLogoutApp();
+        });
+        document.getElementById('modalConfirmarLogoutApp')?.addEventListener('click', function (e) {
+            if (e.target === this) cerrarModalLogoutApp();
+        });
     </script>
     @endauth
 </body>

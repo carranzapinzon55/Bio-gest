@@ -65,7 +65,7 @@
                     <i class="fa-solid fa-user-pen" style="color:#e6a100;"></i> Editar Información de Mi Cuenta
                 </h2>
                 <span style="font-size:0.75rem; background:#fdf8f0; color:#92400e; padding:3px 10px; border-radius:999px; font-weight:700;">
-                    Protegido con Hash Bcrypt
+                    Cifrado seguro de contraseñas
                 </span>
             </div>
 

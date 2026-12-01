@@ -42,13 +42,11 @@ class CatalogoController extends Controller
             $query->where('precio', '<=', (float) $request->input('precio_max'));
         }
 
-        // 4. Filtro por disponibilidad
+        // 4. Filtro por disponibilidad (solo productos con stock disponible)
         if ($request->filled('disponibilidad')) {
             $disp = $request->input('disponibilidad');
             if ($disp === 'en_stock' || $disp === 'disponible') {
                 $query->where('stock', '>', 0);
-            } elseif ($disp === 'agotado') {
-                $query->where('stock', '<=', 0);
             }
         }
 

@@ -208,12 +208,6 @@
                     <strong style="color:#111111;">BIO-GEST</strong> · 2026<br>
                     <small>Tenebrios Gold S.A.S.</small>
                 </div>
-                <form action="{{ route('logout') }}" method="POST" style="margin:0;">
-                    @csrf
-                    <button type="submit" class="btn-logout-nav" title="Cerrar sesión">
-                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
-                    </button>
-                </form>
             </div>
         </aside>
 
@@ -236,16 +230,16 @@
                         <span>Ver Tienda</span>
                     </a>
 
-                    <div class="admin-user-pill">
+                    <a href="{{ route('admin.perfil.index') }}" class="admin-user-pill admin-user-badge" title="Ir a Mi Perfil de Administrador">
                         <span class="avatar">
                             {{ strtoupper(substr(auth()->user()->nombre ?? 'A', 0, 1)) }}
                         </span>
                         <span>{{ auth()->user()->nombre ?? 'Administrador' }}</span>
-                    </div>
+                    </a>
 
-                    <form action="{{ route('logout') }}" method="POST" style="margin:0;">
+                    <form id="adminLogoutForm" action="{{ route('logout') }}" method="POST" style="margin:0;">
                         @csrf
-                        <button type="submit" class="btn-logout-nav" title="Cerrar sesión">
+                        <button type="button" class="btn-logout-nav" title="Cerrar sesión" onclick="abrirModalLogout('adminLogoutForm')">
                             <i class="fa-solid fa-power-off"></i>
                             <span class="d-none d-md-inline">Salir</span>
                         </button>
@@ -273,6 +267,68 @@
             </main>
         </div>
     </div>
+
+    <!-- Modal de Confirmación de Cierre de Sesión -->
+    <div id="modalConfirmarLogout" class="tg-logout-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="logoutModalTitle">
+        <div class="tg-logout-modal">
+            <div style="width:52px; height:52px; margin:0 auto 14px; border-radius:50%; background:#fdf8f0; border:1px solid #fde68a; color:#e6a100; display:flex; align-items:center; justify-content:center; font-size:1.35rem;">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </div>
+            <h3 id="logoutModalTitle" style="margin:0 0 8px; font-size:1.15rem; font-weight:800; color:#111111;">
+                Cerrar sesión
+            </h3>
+            <p style="margin:0 0 22px; color:#6b7280; font-size:0.9rem; line-height:1.5;">
+                ¿Estás seguro de que deseas cerrar sesión?
+            </p>
+            <div style="display:flex; gap:10px; justify-content:center;">
+                <button type="button" onclick="cerrarModalLogout()" style="flex:1; padding:10px 16px; border-radius:8px; border:1px solid #d1d5db; background:#f8f9fa; color:#374151; font-weight:700; cursor:pointer;">
+                    Cancelar
+                </button>
+                <button type="button" onclick="confirmarLogoutSubmit()" style="flex:1; padding:10px 16px; border-radius:8px; border:none; background:#111111; color:#e6a100; font-weight:700; cursor:pointer;">
+                    Sí, cerrar sesión
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let logoutFormTargetId = null;
+
+        function abrirModalLogout(formId) {
+            logoutFormTargetId = formId || 'adminLogoutForm';
+            const modal = document.getElementById('modalConfirmarLogout');
+            if (modal) {
+                modal.classList.add('active');
+            }
+        }
+
+        function cerrarModalLogout() {
+            const modal = document.getElementById('modalConfirmarLogout');
+            if (modal) {
+                modal.classList.remove('active');
+            }
+            logoutFormTargetId = null;
+        }
+
+        function confirmarLogoutSubmit() {
+            const form = document.getElementById(logoutFormTargetId || 'adminLogoutForm');
+            if (form) {
+                form.submit();
+            }
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                cerrarModalLogout();
+            }
+        });
+
+        document.getElementById('modalConfirmarLogout')?.addEventListener('click', function (e) {
+            if (e.target === this) {
+                cerrarModalLogout();
+            }
+        });
+    </script>
 
     <!-- Scripts adicionales por vista -->
     @stack('scripts')

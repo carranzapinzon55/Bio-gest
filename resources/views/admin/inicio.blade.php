@@ -72,16 +72,16 @@
         </a>
 
         <!-- KPI 4: Alertas de Stock (Navega a Alertas de Stock) -->
-        <a href="{{ route('admin.alertas-stock') }}" class="kpi-card {{ $kpis['alertas_stock'] > 0 ? 'kpi-danger' : '' }}" style="border-left-color: {{ $kpis['alertas_stock'] > 0 ? '#ef4444' : '#10b981' }}; text-decoration:none; cursor:pointer;" title="Ver Alertas de Reabastecimiento">
-            <div class="kpi-icon" style="background:{{ $kpis['alertas_stock'] > 0 ? '#fee2e2' : '#d1fae5' }}; color:{{ $kpis['alertas_stock'] > 0 ? '#ef4444' : '#10b981' }};">
-                <i class="fa-solid fa-triangle-exclamation"></i>
+        <a href="{{ route('admin.alertas-stock') }}" class="kpi-card {{ $kpis['alertas_stock'] > 0 ? 'kpi-danger' : '' }}" style="border-left-color: {{ $kpis['alertas_stock'] > 0 ? '#ef4444' : '#16a34a' }}; text-decoration:none; cursor:pointer;" title="Ver Alertas de Reabastecimiento">
+            <div class="kpi-icon" style="background:{{ $kpis['alertas_stock'] > 0 ? '#fee2e2' : '#dcfce7' }}; color:{{ $kpis['alertas_stock'] > 0 ? '#ef4444' : '#16a34a' }};">
+                <i class="fa-solid {{ $kpis['alertas_stock'] > 0 ? 'fa-triangle-exclamation' : 'fa-circle-check' }}"></i>
             </div>
             <div class="kpi-details">
                 <span class="kpi-title">Alertas de Stock</span>
-                <span class="kpi-value" style="color:{{ $kpis['alertas_stock'] > 0 ? '#dc2626' : '#111111' }};">{{ $kpis['alertas_stock'] }}</span>
-                <span class="kpi-subtext" style="color:{{ $kpis['alertas_stock'] > 0 ? '#dc2626' : '#047857' }}; font-weight:600;">
+                <span class="kpi-value" style="color:{{ $kpis['alertas_stock'] > 0 ? '#dc2626' : '#16a34a' }};">{{ $kpis['alertas_stock'] }}</span>
+                <span class="kpi-subtext" style="color:{{ $kpis['alertas_stock'] > 0 ? '#dc2626' : '#16a34a' }}; font-weight:600;">
                     <i class="fa-solid {{ $kpis['alertas_stock'] > 0 ? 'fa-circle-exclamation' : 'fa-circle-check' }}"></i>
-                    {{ $kpis['alertas_stock'] > 0 ? 'Stock <= Mínimo &rarr; Reabastecer' : 'Inventario en niveles óptimos' }}
+                    {{ $kpis['alertas_stock'] > 0 ? 'Productos por reabastecer →' : 'Stock óptimo · Sin novedades' }}
                 </span>
             </div>
         </a>
@@ -211,9 +211,9 @@
             </div>
 
             @if($productosBajoStock->isEmpty())
-                <div style="background:#d1fae5; border:1px solid #a7f3d0; border-radius:8px; padding:10px 14px; margin-bottom:12px; font-size:0.82rem; color:#065f46; display:flex; align-items:center; gap:8px;">
-                    <i class="fa-solid fa-circle-check"></i>
-                    <span>¡Excelente! Todos los productos están actualmente sobre su stock mínimo. Mostrando productos más próximos al umbral:</span>
+                <div style="background:#dcfce7; border:1px solid #86efac; border-radius:8px; padding:12px 14px; margin-bottom:12px; font-size:0.84rem; color:#166534; font-weight:600; display:flex; align-items:center; gap:8px;">
+                    <i class="fa-solid fa-circle-check" style="color:#16a34a; font-size:1rem;"></i>
+                    <span>¡Inventario en nivel óptimo! Todos los productos cuentan con existencias suficientes por encima del mínimo establecido.</span>
                 </div>
             @endif
 

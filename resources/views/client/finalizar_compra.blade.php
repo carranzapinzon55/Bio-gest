@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Finalizar Compra | Tenebrios Gold')
+@section('ocultar_alertas_globales', true)
 
 @section('content')
 <div style="max-width:1050px; margin:40px auto; padding:0 20px;">
@@ -17,6 +18,12 @@
     @if(session('info'))
         <div style="background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; padding:12px 16px; border-radius:8px; margin-bottom:20px; font-weight:600;">
             <i class="fas fa-info-circle"></i> {{ session('info') }}
+        </div>
+    @endif
+
+    @if(session('warning'))
+        <div style="background:#fef3c7; color:#92400e; border:1px solid #fcd34d; padding:12px 16px; border-radius:8px; margin-bottom:20px; font-weight:600;">
+            <i class="fas fa-exclamation-triangle"></i> {{ session('warning') }}
         </div>
     @endif
 
@@ -67,11 +74,11 @@
 
                 <div style="margin-bottom:15px;">
                     <label style="display:block; font-weight:700; margin-bottom:6px; color:#333;">Dirección Completa de Entrega *</label>
-                    <input type="text" name="direccion_entrega" id="direccion_entrega" required
+                    <input type="text" name="direccion_entrega" id="direccion_entrega" minlength="8" maxlength="255" required
                            value="{{ old('direccion_entrega', optional($direcciones->firstWhere('es_principal', true) ?? $direcciones->first())->direccion) }}" 
                            placeholder="Ej. Calle 123 # 45 - 67, Apto 301"
                            style="width:100%; padding:10px; border:1px solid #ccc; border-radius:6px; font-size:0.92rem;">
-                    <small style="color:#64748b; font-size:0.75rem;">Se guardará automáticamente en tus direcciones de cliente.</small>
+                    <small style="color:#64748b; font-size:0.75rem;">Incluye vía colombiana (Calle/Cll, Carrera/Cra, Avenida/Av, Transversal/Tv, Diagonal/Dg, Manzana/Mz, Vereda o Finca) y numeración.</small>
                 </div>
 
                 <div style="display:flex; gap:15px; margin-bottom:15px;">
@@ -201,11 +208,42 @@ document.addEventListener('DOMContentLoaded', function () {
     const inputCiudad = document.getElementById('ciudad_entrega');
     const inputIdDir = document.getElementById('input_id_direccion');
 
+    const checkoutForm = document.getElementById('checkoutForm');
+    const regexDireccion = /^(?=.*\b(?:calle|cll|cl|carrera|cra|cr|kr|avenida|av|ac|ak|transversal|tv|trv|diagonal|dg|diag|manzana|mz|vereda|vda|finca|kil[oó]metro|km|autopista|circular)\b)(?=.*\d)(?!.*([a-zA-ZáéíóúüñÁÉÍÓÚÜÑ])\1{3,})[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9\s#°º.,\-\/]+$/i;
+
+    function validarDireccionEntrega() {
+        if (!inputDir) return true;
+        const val = inputDir.value.trim();
+        let msg = '';
+        if (val.length < 8) {
+            msg = 'La dirección de entrega debe tener al menos 8 caracteres.';
+        } else if (!regexDireccion.test(val)) {
+            msg = 'Ingresa una nomenclatura vial válida en Colombia (ej. Calle, Carrera, Avenida, Transversal, Diagonal, Manzana, Vereda o Finca con su numeración).';
+        }
+        inputDir.setCustomValidity(msg);
+        return msg === '';
+    }
+
+    if (inputDir) {
+        inputDir.addEventListener('input', validarDireccionEntrega);
+    }
+    if (checkoutForm) {
+        checkoutForm.addEventListener('submit', function (e) {
+            if (!validarDireccionEntrega()) {
+                e.preventDefault();
+                inputDir.reportValidity();
+            }
+        });
+    }
+
     if (selectDir) {
         selectDir.addEventListener('change', function () {
             const opt = selectDir.options[selectDir.selectedIndex];
             if (opt && opt.value) {
-                if (inputDir) inputDir.value = opt.getAttribute('data-direccion') || '';
+                if (inputDir) {
+                    inputDir.value = opt.getAttribute('data-direccion') || '';
+                    validarDireccionEntrega();
+                }
                 if (inputCiudad) inputCiudad.value = opt.getAttribute('data-ciudad') || '';
                 if (inputIdDir) inputIdDir.value = opt.value;
             } else {

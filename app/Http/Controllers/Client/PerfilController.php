@@ -84,23 +84,52 @@ class PerfilController extends Controller
 
     public function guardarDireccion(Request $request): RedirectResponse
     {
+        $regexDireccionColombia = '/^(?=.*\b(?:calle|cll|cl|carrera|cra|cr|kr|avenida|av|ac|ak|transversal|tv|trv|diagonal|dg|diag|manzana|mz|vereda|vda|finca|kil[oó]metro|km|autopista|circular)\b)(?=.*\d)(?!.*([a-zA-ZáéíóúüñÁÉÍÓÚÜÑ])\1{3,})[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9\s#°º.,\-\/]+$/iu';
+
         $datos = $request->validate([
             'nombre_ubicacion' => ['required', 'string', 'min:2', 'max:100', 'regex:/^[\pL\s\'-]+$/u'],
-            'direccion'        => ['required', 'string', 'min:5', 'max:255', 'regex:/[a-zA-ZÁÉÍÓÚÜÑáéíóúüñ]/u'],
+            'direccion'        => ['required', 'string', 'min:8', 'max:255', "regex:{$regexDireccionColombia}"],
             'ciudad'           => ['required', 'string', 'min:2', 'max:100', 'regex:/^[\pL\s\.\'-]+$/u'],
             'departamento'     => ['required', 'string', 'min:2', 'max:100', 'regex:/^[\pL\s\.\'-]+$/u'],
             'codigo_postal'    => ['nullable', 'string', 'regex:/^[0-9]{4,10}$/'],
             'es_principal'     => ['nullable', 'boolean'],
         ], [
             'nombre_ubicacion.regex' => 'El nombre de la ubicación solo debe contener letras (Ej: Casa, Finca, Oficina).',
-            'direccion.min'          => 'Ingresa una dirección válida y completa.',
-            'direccion.regex'        => 'La dirección debe incluir texto válido (ej. Calle, Carrera), no solo números.',
+            'direccion.min'          => 'La dirección debe tener al menos 8 caracteres.',
+            'direccion.regex'        => 'Ingresa una nomenclatura vial válida en Colombia (ej. Calle, Carrera, Avenida, Transversal, Diagonal, Manzana, Vereda o Finca con su numeración).',
             'ciudad.regex'           => 'La ciudad solo puede contener letras y espacios (no números).',
             'departamento.regex'     => 'El departamento solo puede contener letras y espacios (no números).',
             'codigo_postal.regex'    => 'El código postal solo puede contener dígitos numéricos.',
         ]);
 
-        $datos['id_usuario'] = auth()->id();
+        $usuarioId = auth()->id();
+        $direccionNormalizada = mb_strtolower(trim($datos['direccion']));
+        $ciudadNormalizada = mb_strtolower(trim($datos['ciudad']));
+        $deptoNormalizado = mb_strtolower(trim($datos['departamento']));
+
+        $duplicada = DireccionUsuario::where('id_usuario', $usuarioId)
+            ->whereRaw('LOWER(TRIM(direccion)) = ?', [$direccionNormalizada])
+            ->whereRaw('LOWER(TRIM(ciudad)) = ?', [$ciudadNormalizada])
+            ->whereRaw('LOWER(TRIM(departamento)) = ?', [$deptoNormalizado])
+            ->exists();
+
+        if ($duplicada) {
+            return back()
+                ->withErrors(['direccion' => 'Esta dirección ya está registrada en tu libreta.'])
+                ->withInput();
+        }
+
+        $tienePrincipal = DireccionUsuario::where('id_usuario', $usuarioId)
+            ->where('es_principal', true)
+            ->exists();
+
+        $datos['id_usuario'] = $usuarioId;
+        $datos['direccion'] = trim($datos['direccion']);
+        $datos['ciudad'] = trim($datos['ciudad']);
+        $datos['departamento'] = trim($datos['departamento']);
+        $datos['nombre_ubicacion'] = trim($datos['nombre_ubicacion']);
+        $datos['es_principal'] = !$tienePrincipal;
+
         DireccionUsuario::create($datos);
 
         return back()->with('success', 'Dirección agregada correctamente.');

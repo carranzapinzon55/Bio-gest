@@ -154,7 +154,7 @@ class AjusteAdminController extends Controller
         );
 
         return redirect()->route('admin.ajustes.index')
-            ->with('success', 'Ajustes comerciales y parámetros del sistema guardados exitosamente en MySQL.');
+            ->with('success', 'Ajustes comerciales y parámetros del sistema guardados exitosamente.');
     }
 
     /**

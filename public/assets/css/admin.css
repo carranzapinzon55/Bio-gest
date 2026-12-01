@@ -298,7 +298,8 @@ body {
     color: var(--tg-dark);
 }
 
-.admin-user-pill {
+.admin-user-pill,
+.admin-user-badge {
     display: flex;
     align-items: center;
     gap: 9px;
@@ -309,6 +310,17 @@ body {
     font-size: 0.83rem;
     font-weight: 600;
     color: var(--tg-dark);
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.admin-user-pill:hover,
+.admin-user-badge:hover {
+    background-color: var(--tg-cream);
+    border-color: var(--tg-gold);
+    color: var(--tg-dark);
+    box-shadow: 0 2px 6px rgba(230, 161, 0, 0.18);
 }
 
 .admin-user-pill .avatar {
@@ -575,14 +587,16 @@ body {
     overflow-x: auto;
 }
 
-.custom-table {
+.custom-table,
+.tg-table {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
     font-size: 0.86rem;
 }
 
-.custom-table th {
+.custom-table th,
+.tg-table th {
     background-color: #f9fafb;
     color: #4b5563;
     font-weight: 700;
@@ -595,15 +609,46 @@ body {
     white-space: nowrap;
 }
 
-.custom-table td {
+.custom-table td,
+.tg-table td {
     padding: 12px 14px;
     border-bottom: 1px solid var(--tg-border-light);
     color: #374151;
     vertical-align: middle;
 }
 
-.custom-table tbody tr:hover td {
+.custom-table tbody tr:hover td,
+.tg-table tbody tr:hover td {
     background-color: #fafbfc;
+}
+
+/* Modal de Confirmación de Cierre de Sesión */
+.tg-logout-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 17, 17, 0.55);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+    padding: 20px;
+}
+
+.tg-logout-modal-overlay.active {
+    display: flex;
+}
+
+.tg-logout-modal {
+    background: #ffffff;
+    border: 1px solid var(--tg-border);
+    border-top: 4px solid var(--tg-gold);
+    border-radius: 12px;
+    max-width: 420px;
+    width: 100%;
+    padding: 26px 24px 22px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
+    text-align: center;
 }
 
 /* ==========================================================================

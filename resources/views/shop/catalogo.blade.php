@@ -159,7 +159,6 @@
                 <select name="disponibilidad" id="filtroDisponibilidad" class="form-control" style="width:100%;">
                     <option value="">Cualquier estado</option>
                     <option value="en_stock" {{ request('disponibilidad') === 'en_stock' ? 'selected' : '' }}>En Stock</option>
-                    <option value="agotado" {{ request('disponibilidad') === 'agotado' ? 'selected' : '' }}>Agotados</option>
                 </select>
             </div>
 

@@ -345,7 +345,6 @@
                             <div class="role-fixed-box">
                                 <i class="fa-solid fa-shield-halved" style="color:#e6a100;"></i>
                                 <span>Administrador</span>
-                                <span style="margin-left:auto; font-size:0.75rem; color:#6b7280; font-weight:normal;">id_rol = 1</span>
                             </div>
                         </div>
 

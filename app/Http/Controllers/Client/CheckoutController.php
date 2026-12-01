@@ -139,17 +139,19 @@ class CheckoutController extends Controller
                 ->with('error', 'Las cuentas con rol Administrador no pueden realizar compras para la propia empresa.');
         }
 
+        $regexDireccionColombia = '/^(?=.*\b(?:calle|cll|cl|carrera|cra|cr|kr|avenida|av|ac|ak|transversal|tv|trv|diagonal|dg|diag|manzana|mz|vereda|vda|finca|kil[oó]metro|km|autopista|circular)\b)(?=.*\d)(?!.*([a-zA-ZáéíóúüñÁÉÍÓÚÜÑ])\1{3,})[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9\s#°º.,\-\/]+$/iu';
+
         $datos = $request->validate([
             'id_direccion'      => ['nullable', 'exists:direccion_usuario,id_direccion'],
-            'direccion_entrega' => ['required', 'string', 'min:5', 'max:255', 'regex:/[a-zA-ZÁÉÍÓÚÜÑáéíóúüñ]/u'],
+            'direccion_entrega' => ['required', 'string', 'min:8', 'max:255', "regex:{$regexDireccionColombia}"],
             'ciudad_entrega'    => ['required', 'string', 'min:2', 'max:100', 'regex:/^[\pL\s\.\'-]+$/u'],
             'telefono_contacto' => ['required', 'string', 'regex:/^[0-9]{7,10}$/'],
             'metodo_pago'       => ['required', 'in:Contraentrega,Transferencia,Transferencia Bancaria,PSE,Tarjeta'],
             'codigo_cupon'      => ['nullable', 'string', 'max:50'],
         ], [
             'direccion_entrega.required' => 'La dirección de entrega es obligatoria.',
-            'direccion_entrega.min'      => 'Ingresa una dirección de entrega válida y completa.',
-            'direccion_entrega.regex'    => 'La dirección de entrega debe incluir texto válido (ej. Calle, Carrera), no solo números.',
+            'direccion_entrega.min'      => 'La dirección de entrega debe tener al menos 8 caracteres.',
+            'direccion_entrega.regex'    => 'Ingresa una nomenclatura vial válida en Colombia (ej. Calle, Carrera, Avenida, Transversal, Diagonal, Manzana, Vereda o Finca con su numeración).',
             'ciudad_entrega.required'    => 'La ciudad de entrega es obligatoria.',
             'ciudad_entrega.regex'       => 'La ciudad solo puede contener letras y espacios (no se permiten números).',
             'telefono_contacto.required' => 'El teléfono de contacto es obligatorio.',
@@ -235,18 +237,20 @@ class CheckoutController extends Controller
                 if ($direccionExistente) {
                     $idDireccion = $direccionExistente->id_direccion;
                 } else {
-                    // Si no existe, crearla automáticamente. Si es su primera dirección, marcarla como principal
-                    $totalDireccionesPrevias = DireccionUsuario::where('id_usuario', $usuario->id_usuario)->count();
-                    $esPrimera = ($totalDireccionesPrevias === 0);
+                    // Si no existe, crearla automáticamente. Solo marcarla como principal si aún no tiene una principal
+                    $tienePrincipal = DireccionUsuario::where('id_usuario', $usuario->id_usuario)
+                        ->where('es_principal', true)
+                        ->exists();
+                    $esPrincipal = !$tienePrincipal;
 
                     $nuevaDireccion = DireccionUsuario::create([
                         'id_usuario'       => $usuario->id_usuario,
-                        'nombre_ubicacion' => $esPrimera ? 'Principal' : 'Entrega',
+                        'nombre_ubicacion' => $esPrincipal ? 'Principal' : 'Entrega',
                         'direccion'        => $direccionTexto,
                         'ciudad'           => $ciudadTexto,
-                        'departamento'     => $esBogota ? 'Cundinamarca / D.C.' : 'Colombia',
+                        'departamento'     => $esBogota ? 'Bogotá D.C.' : 'Colombia',
                         'codigo_postal'    => null,
-                        'es_principal'     => $esPrimera,
+                        'es_principal'     => $esPrincipal,
                     ]);
 
                     $idDireccion = $nuevaDireccion->id_direccion;

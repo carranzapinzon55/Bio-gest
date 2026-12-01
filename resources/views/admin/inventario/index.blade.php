@@ -235,7 +235,7 @@
                 </div>
 
                 <button type="submit" class="tg-btn-dark" style="width:100%; justify-content:center; padding:10px;">
-                    <i class="fa-solid fa-floppy-disk"></i> Guardar Movimiento en MySQL
+                    <i class="fa-solid fa-floppy-disk"></i> Guardar Movimiento
                 </button>
             </form>
         </div>
@@ -279,10 +279,18 @@
                         <option value="AJUSTE" {{ request('tipo_movimiento') === 'AJUSTE' ? 'selected' : '' }}>AJUSTE</option>
                     </select>
 
+                    <select name="orden" aria-label="Ordenar por" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.85rem;">
+                        <option value="fecha_desc" {{ request('orden', 'fecha_desc') === 'fecha_desc' ? 'selected' : '' }}>Ordenar: Más recientes primero</option>
+                        <option value="fecha_asc" {{ request('orden') === 'fecha_asc' ? 'selected' : '' }}>Ordenar: Más antiguos primero</option>
+                        <option value="cantidad_desc" {{ request('orden') === 'cantidad_desc' ? 'selected' : '' }}>Ordenar: Mayor cantidad</option>
+                        <option value="cantidad_asc" {{ request('orden') === 'cantidad_asc' ? 'selected' : '' }}>Ordenar: Menor cantidad</option>
+                        <option value="tipo_asc" {{ request('orden') === 'tipo_asc' ? 'selected' : '' }}>Ordenar: Tipo de movimiento</option>
+                    </select>
+
                     <button type="submit" class="tg-btn-gold" style="padding:7px 14px; font-size:0.84rem;">
                         <i class="fa-solid fa-filter"></i> Filtrar
                     </button>
-                    @if(request()->hasAny(['id_producto', 'tipo_movimiento', 'producto_id']))
+                    @if(request()->hasAny(['id_producto', 'tipo_movimiento', 'producto_id', 'orden']))
                         <a href="{{ route('admin.inventario.index') }}" style="font-size:0.82rem; color:#6b7280; text-decoration:underline;">Limpiar</a>
                     @endif
                 </form>

@@ -10,12 +10,9 @@
                 Promociones y Cupones
             </h1>
             <p style="margin:4px 0 0 0; color:#6b7280; font-size:0.88rem;">
-                Administración de campañas comerciales y cupones de descuento en MySQL para <strong>TENEBRIOS GOLD</strong>.
+                Administración de campañas comerciales y cupones de descuento para <strong>TENEBRIOS GOLD</strong>.
             </p>
         </div>
-        <button type="button" class="tg-btn-dark" onclick="abrirCrearPromocion()">
-            <i class="fa-solid fa-plus"></i> Nueva Promoción
-        </button>
     </div>
 
     <!-- Layout Dividido: Tabla de Promociones a la Izquierda y Panel Lateral a la Derecha con scroll interno limpio -->
@@ -106,7 +103,7 @@
                         @empty
                             <tr>
                                 <td colspan="5" style="text-align:center; padding:28px; color:#6b7280;">
-                                    No hay promociones registradas en la base de datos MySQL.
+                                    No hay promociones registradas.
                                 </td>
                             </tr>
                         @endforelse

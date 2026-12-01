@@ -25,10 +25,8 @@ class InventarioAdminController extends Controller
             ->orderBy('stock')
             ->get();
 
-        // Historial de entradas y salidas de inventario con filtros opcionales
-        $movimientosQuery = MovimientoInventario::with('producto')
-            ->orderByDesc('fecha_movimiento')
-            ->orderByDesc('id_movimiento');
+        // Historial de entradas y salidas de inventario con filtros y ordenamiento opcionales
+        $movimientosQuery = MovimientoInventario::with('producto');
 
         if ($request->filled('id_producto')) {
             $movimientosQuery->where('id_producto', $request->id_producto);
@@ -36,6 +34,31 @@ class InventarioAdminController extends Controller
 
         if ($request->filled('tipo_movimiento')) {
             $movimientosQuery->where('tipo_movimiento', $request->tipo_movimiento);
+        }
+
+        $orden = $request->input('orden', 'fecha_desc');
+        switch ($orden) {
+            case 'fecha_asc':
+                $movimientosQuery->orderBy('fecha_movimiento', 'asc')
+                                 ->orderBy('id_movimiento', 'asc');
+                break;
+            case 'cantidad_desc':
+                $movimientosQuery->orderBy('cantidad', 'desc')
+                                 ->orderByDesc('fecha_movimiento');
+                break;
+            case 'cantidad_asc':
+                $movimientosQuery->orderBy('cantidad', 'asc')
+                                 ->orderByDesc('fecha_movimiento');
+                break;
+            case 'tipo_asc':
+                $movimientosQuery->orderBy('tipo_movimiento', 'asc')
+                                 ->orderByDesc('fecha_movimiento');
+                break;
+            case 'fecha_desc':
+            default:
+                $movimientosQuery->orderByDesc('fecha_movimiento')
+                                 ->orderByDesc('id_movimiento');
+                break;
         }
 
         $movimientos = $movimientosQuery->paginate(15)->withQueryString();

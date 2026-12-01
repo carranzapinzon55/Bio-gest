@@ -22,17 +22,17 @@
 
     <!-- TARJETAS DE RESUMEN DE ALERTAS -->
     <section class="kpi-grid" style="margin-bottom:20px;">
-        <div class="kpi-card {{ $conteoCriticos > 0 ? 'kpi-danger' : 'kpi-success' }}" style="border-left:4px solid {{ $conteoCriticos > 0 ? '#dc2626' : '#10b981' }};">
-            <div class="kpi-icon" style="background:{{ $conteoCriticos > 0 ? '#fee2e2' : '#d1fae5' }}; color:{{ $conteoCriticos > 0 ? '#b91c1c' : '#047857' }};">
-                <i class="fa-solid fa-triangle-exclamation"></i>
+        <div class="kpi-card {{ $conteoCriticos > 0 ? 'kpi-danger' : 'kpi-success' }}" style="border-left:4px solid {{ $conteoCriticos > 0 ? '#dc2626' : '#16a34a' }};">
+            <div class="kpi-icon" style="background:{{ $conteoCriticos > 0 ? '#fee2e2' : '#dcfce7' }}; color:{{ $conteoCriticos > 0 ? '#b91c1c' : '#16a34a' }};">
+                <i class="fa-solid {{ $conteoCriticos > 0 ? 'fa-triangle-exclamation' : 'fa-circle-check' }}"></i>
             </div>
             <div class="kpi-details">
                 <span class="kpi-title">Productos en Alerta (Stock &le; Mín.)</span>
-                <span class="kpi-value" style="color:{{ $conteoCriticos > 0 ? '#dc2626' : '#047857' }};">
+                <span class="kpi-value" style="color:{{ $conteoCriticos > 0 ? '#dc2626' : '#16a34a' }};">
                     {{ $conteoCriticos }}
                 </span>
-                <span class="kpi-subtext">
-                    {{ $conteoCriticos > 0 ? 'Requieren reabastecimiento urgente' : 'Todos sobre el stock mínimo' }}
+                <span class="kpi-subtext" style="color:{{ $conteoCriticos > 0 ? '#dc2626' : '#16a34a' }}; font-weight:600;">
+                    {{ $conteoCriticos > 0 ? 'Requieren reabastecimiento urgente' : 'Stock óptimo · Sin novedades' }}
                 </span>
             </div>
         </div>
@@ -156,8 +156,9 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" style="text-align:center; padding:28px; color:#6b7280;">
-                                No hay productos para mostrar en este módulo.
+                            <td colspan="7" style="text-align:center; padding:24px; background:#dcfce7; color:#166534; font-weight:600;">
+                                <i class="fa-solid fa-circle-check" style="color:#16a34a; margin-right:6px;"></i>
+                                ¡Inventario en nivel óptimo! Todos los productos cuentan con existencias suficientes por encima del mínimo establecido.
                             </td>
                         </tr>
                     @endforelse
@@ -244,8 +245,9 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" style="text-align:center; padding:26px; color:#6b7280;">
-                                No hay productos en zona preventiva en este momento. Todo el inventario activo está por encima del mínimo + 10 unidades.
+                            <td colspan="7" style="text-align:center; padding:24px; background:#dcfce7; color:#166534; font-weight:600;">
+                                <i class="fa-solid fa-circle-check" style="color:#16a34a; margin-right:6px;"></i>
+                                ¡Inventario en nivel óptimo! Todos los productos cuentan con existencias suficientes por encima del mínimo establecido.
                             </td>
                         </tr>
                     @endforelse
