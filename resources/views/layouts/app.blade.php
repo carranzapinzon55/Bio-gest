@@ -688,8 +688,6 @@
     <!-- Contenedor Global de Notificaciones Toast -->
     <div id="bioToastContainer" class="bio-toast-container" style="position:fixed; bottom:24px; right:24px; z-index:999999; display:flex; flex-direction:column; gap:10px; pointer-events:none;"></div>
 
-    @stack('scripts')
-
     <script>
         // Función global para alternar visibilidad de contraseñas y clase de ícono (fa-eye / fa-eye-slash)
         window.togglePasswordVisibility = function (inputId, iconEl) {
@@ -745,8 +743,8 @@
             }, 3500);
         };
 
-        // Menú móvil accesible (Drawer de navegación)
-        document.addEventListener('DOMContentLoaded', function () {
+        // Menú móvil accesible (inicialización inmediata sin esperar DOMContentLoaded ni scripts externos)
+        (function () {
             const toggleBtn = document.getElementById('mobileNavToggle');
             const closeBtn = document.getElementById('mobileNavClose');
             const drawer = document.getElementById('mainNavDrawer');
@@ -794,8 +792,12 @@
                     }
                 });
             }
-        });
+        })();
+    </script>
 
+    @stack('scripts')
+
+    <script>
         // Buscador General en Tiempo Real con Desplegable (Debounce 250ms)
         document.addEventListener('DOMContentLoaded', function () {
             const searchInput = document.getElementById('headerSearchInput');
