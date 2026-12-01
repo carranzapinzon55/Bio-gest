@@ -19,11 +19,11 @@ class InventarioAdminController extends Controller
     {
         $productos = Producto::with('categoria')->orderBy('id_producto')->get();
 
-        // Productos con stock bajo o agotado (stock <= stock_minimo)
-        $productosStockBajo = $productos->filter(function (Producto $prod) {
-            $minimo = $prod->stock_minimo ?? 10;
-            return $prod->stock <= $minimo;
-        });
+        // Productos activos con stock bajo o agotado (RQF10 / HU-10: stock <= stock_minimo)
+        $productosStockBajo = Producto::alertaStock()
+            ->with('categoria')
+            ->orderBy('stock')
+            ->get();
 
         // Historial de entradas y salidas de inventario con filtros opcionales
         $movimientosQuery = MovimientoInventario::with('producto')
@@ -120,25 +120,57 @@ class InventarioAdminController extends Controller
     /**
      * Módulo específico de Alertas de Stock Bajo y Reabastecimiento Crítico.
      */
-    public function alertasStock(): View
+    public function alertasStock(Request $request): View
     {
-        $productosCriticos = Producto::with('categoria')
-            ->whereColumn('stock', '<=', 'stock_minimo')
+        // RQF10 / HU-10: se evalúan únicamente productos activos en o por debajo del mínimo.
+        $productosCriticos = Producto::alertaStock()
+            ->with('categoria')
             ->orderBy('stock')
             ->get();
 
-        $todosProductos = Producto::with('categoria')
+        $todosProductos = Producto::activos()
+            ->with('categoria')
             ->orderBy('stock')
             ->get();
+
+        // Monitoreo preventivo: activos por encima del mínimo, pero a 10 unidades de él.
+        $monitoreoPreventivo = Producto::monitoreoPreventivo()
+            ->with('categoria')
+            ->orderByRaw('(stock - COALESCE(stock_minimo, 10)) ASC')
+            ->get();
+
+        $alertasQuery = Producto::activos()->with('categoria')->orderBy('stock');
+
+        if ($request->filled('q')) {
+            $q = trim($request->input('q'));
+            $alertasQuery->where('nombre_producto', 'like', "%{$q}%");
+        }
+
+        // Sin filtro (valor por defecto) se muestran TODAS las alertas; ningún resultado queda oculto.
+        $severidad = $request->input('severidad', '');
+        if ($severidad === 'critico') {
+            $alertasQuery->where('stock', '<=', 0);
+        } elseif ($severidad === 'bajo') {
+            $alertasQuery->where('stock', '>', 0)
+                ->whereRaw('stock <= COALESCE(stock_minimo, 10)');
+        } else {
+            $alertasQuery->whereRaw('stock <= COALESCE(stock_minimo, 10)');
+        }
+
+        $alertas = $alertasQuery->get();
 
         $conteoCriticos = $productosCriticos->count();
         $conteoTotal = $todosProductos->count();
+        $conteoPreventivos = $monitoreoPreventivo->count();
 
         return view('admin.inventario.alertas', compact(
+            'alertas',
             'productosCriticos',
             'todosProductos',
+            'monitoreoPreventivo',
             'conteoCriticos',
-            'conteoTotal'
+            'conteoTotal',
+            'conteoPreventivos'
         ));
     }
 }

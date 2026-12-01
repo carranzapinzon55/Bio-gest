@@ -482,3 +482,88 @@ footer.main-footer .footer-bottom p { font-size: 0.82rem; color: #777; margin: 0
     footer.main-footer .social-col { text-align: center; }
     footer.main-footer .social-icons { justify-content: center; }
 }
+
+/* ==========================================================================
+   PAGINACIÓN GLOBAL (SIN TAILWIND) · TENEBRIOS GOLD
+   ========================================================================== */
+nav[role="navigation"] svg,
+.pagination svg {
+    width: 16px !important;
+    height: 16px !important;
+    display: inline-block;
+    flex-shrink: 0;
+    vertical-align: middle;
+}
+
+.tg-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pagination .page-item {
+    margin: 0;
+}
+
+.pagination .page-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    color: #111111;
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    transition: all 0.18s ease;
+}
+
+.pagination .page-link:hover {
+    background-color: #fdf8f0;
+    border-color: #e6a100;
+    color: #b45309;
+}
+
+.pagination .page-item.active .page-link,
+.pagination .page-item.active .page-link:hover {
+    background-color: #e6a100;
+    border-color: #e6a100;
+    color: #111111;
+    font-weight: 800;
+}
+
+.pagination .page-item.disabled .page-link {
+    background-color: #f8f9fa;
+    border-color: #e5e7eb;
+    color: #9ca3af;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.pagination-info {
+    margin: 0;
+    color: #6b7280;
+    font-size: 0.8rem;
+}
+
+.pagination-info strong {
+    color: #111111;
+}

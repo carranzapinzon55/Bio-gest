@@ -46,4 +46,24 @@ class Producto extends Model
     {
         return $query->where('estado', 'Activo');
     }
+
+    /**
+     * RQF10 / HU-10: alertas de productos activos con stock igual o inferior al mínimo.
+     * COALESCE evita que un mínimo nulo oculte productos de la alerta.
+     */
+    public function scopeAlertaStock($query)
+    {
+        return $query->where('estado', 'Activo')
+            ->whereRaw('stock <= COALESCE(stock_minimo, 10)');
+    }
+
+    /**
+     * Productos activos que aún no están en alerta, pero están a 10 unidades del mínimo.
+     */
+    public function scopeMonitoreoPreventivo($query)
+    {
+        return $query->where('estado', 'Activo')
+            ->whereRaw('stock > COALESCE(stock_minimo, 10)')
+            ->whereRaw('stock <= COALESCE(stock_minimo, 10) + 10');
+    }
 }

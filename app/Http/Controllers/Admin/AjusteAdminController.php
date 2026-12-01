@@ -5,16 +5,19 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\BitacoraSeguridad;
 use App\Models\Configuracion;
-use App\Models\Usuario;
+use App\Models\Producto;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AjusteAdminController extends Controller
 {
+    /** Cache de imágenes embebidas en el PDF para no repetir base64 de archivos idénticos. */
+    private static array $imagenesCache = [];
+
     /**
      * Pantalla de Mi Perfil del Administrador Autenticado.
      */
@@ -175,150 +178,164 @@ class AjusteAdminController extends Controller
     }
 
     /**
-     * Herramienta no técnica: Descargar resumen general del catálogo de productos y precios en formato CSV amigable para Excel.
+     * Herramienta comercial: descargar un catálogo PDF atractivo para entregar directamente al cliente.
      */
-    public function descargarCatalogoPrecios(): StreamedResponse
+    public function descargarCatalogoComercial(): Response
     {
-        $fecha = now()->format('Y-m-d');
-        $fileName = "catalogo_precios_tenebrios_gold_{$fecha}.csv";
-        $productos = \App\Models\Producto::with('categoria')->orderBy('id_producto')->get();
+        $productosActivos = Producto::activos()
+            ->with('categoria')
+            ->orderBy('nombre_producto')
+            ->get();
+
+        // Logotipo oficial cargado desde public_path, tal como se solicita para el catálogo.
+        $logo = $this->imagenComoDataUri(public_path('assets/img/Logo.jpeg'), 260);
+        $imagenFallback = $this->imagenComoDataUri(public_path('assets/img/Tenebrios_img.png'), 420);
+
+        $productos = $productosActivos->map(function (Producto $producto) use ($imagenFallback) {
+            return [
+                'referencia'  => 'PROD-' . str_pad((string) $producto->id_producto, 3, '0', STR_PAD_LEFT),
+                'nombre'      => $producto->nombre_producto,
+                'categoria'   => $producto->categoria?->nombre_categoria ?: 'Alimento vivo y pie de cría',
+                'descripcion' => $producto->descripcion ?: 'Producto seleccionado de nuestro catálogo comercial.',
+                'beneficios'  => $this->beneficiosComoLista($producto->beneficios),
+                'precio'      => number_format((float) $producto->precio, 0, ',', '.'),
+                'imagen'      => $this->imagenComoDataUri($this->rutaImagenSegura($producto->imagen), 420) ?: $imagenFallback,
+            ];
+        })->all();
+
+        $comercial = [
+            'whatsapp'             => (string) Configuracion::get('whatsapp_soporte', '+57 310 000 0000'),
+            'monto_envio_gratis'   => (float) Configuracion::get('monto_envio_gratis', 122900),
+            'costo_envio_bogota'   => (float) Configuracion::get('costo_envio_bogota', 10000),
+            'costo_envio_nacional' => (float) Configuracion::get('costo_envio_nacional', 18000),
+        ];
 
         BitacoraSeguridad::registrar(
             auth()->id(),
-            'Descarga de Catálogo y Precios',
-            "Descarga del resumen de catálogo y precios ({$productos->count()} referencias)."
+            'Descarga de Catálogo Comercial PDF',
+            "Generación del catálogo comercial PDF con {$productosActivos->count()} productos activos."
         );
 
-        $headers = [
-            'Content-Type'        => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => "attachment; filename=\"{$fileName}\"",
-            'Pragma'              => 'no-cache',
-            'Cache-Control'       => 'must-revalidate, post-check=0, pre-check=0',
-            'Expires'             => '0',
-        ];
+        $pdf = Pdf::loadView('admin.ajustes.catalogo_pdf', [
+            'logo'       => $logo,
+            'productos'  => $productos,
+            'comercial'  => $comercial,
+            'generadoEl' => now()->format('d/m/Y'),
+        ])->setPaper('a4', 'portrait')
+          ->setOption(['isHtml5ParserEnabled' => true, 'isRemoteEnabled' => true]);
 
-        return response()->stream(function () use ($productos, $fecha) {
-            $handle = fopen('php://output', 'w');
-            fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
-
-            fputcsv($handle, ['TENEBRIOS GOLD · LISTADO OFICIAL DE PRODUCTOS Y PRECIOS'], ';', '"', "\\");
-            fputcsv($handle, ["Generado el: {$fecha} | Total productos: " . $productos->count()], ';', '"', "\\");
-            fputcsv($handle, [], ';', '"', "\\");
-
-            fputcsv($handle, [
-                'ID Referencia',
-                'Nombre del Producto',
-                'Categoría',
-                'Precio Comercial (COP)',
-                'Stock Disponible (Uds)',
-                'Stock Mínimo (Alerta)',
-                'Estado en Tienda',
-                'Descripción'
-            ], ';', '"', "\\");
-
-            foreach ($productos as $p) {
-                fputcsv($handle, [
-                    'PROD-' . str_pad((string)$p->id_producto, 3, '0', STR_PAD_LEFT),
-                    $p->nombre_producto,
-                    $p->categoria?->nombre_categoria ?? 'General',
-                    number_format((float) $p->precio, 0, ',', '.'),
-                    $p->stock,
-                    $p->stock_minimo ?? 10,
-                    $p->estado,
-                    $p->descripcion ?? 'Sin descripción',
-                ], ';', '"', "\\");
-            }
-
-            fclose($handle);
-        }, 200, $headers);
+        return $pdf->download('catalogo_comercial_tenebrios_gold.pdf');
     }
 
     /**
-     * Genera y descarga una copia de respaldo completa (.sql) de la base de datos MySQL.
+     * Convierte una ruta local en una imagen embebida (data URI) redimensionada para el PDF.
+     * Devuelve null si el archivo no existe o no es una imagen válida.
      */
-    public function descargarRespaldoSql(): StreamedResponse
+    private function imagenComoDataUri(?string $ruta, int $anchoMaximo = 420): ?string
     {
-        $dbName = config('database.connections.mysql.database', 'bio_gest');
-        $fileName = 'respaldo_biogest_' . now()->format('Y_m_d_His') . '.sql';
+        if (!$ruta || !is_file($ruta)) {
+            return null;
+        }
 
-        BitacoraSeguridad::registrar(
-            auth()->id(),
-            'Descarga de Respaldo Base de Datos',
-            "Generación y descarga de archivo de respaldo .sql de '{$dbName}'."
-        );
+        $clave = $ruta . '|' . $anchoMaximo;
+        if (array_key_exists($clave, self::$imagenesCache)) {
+            return self::$imagenesCache[$clave];
+        }
 
-        $headers = [
-            'Content-Type'        => 'application/sql',
-            'Content-Disposition' => "attachment; filename=\"{$fileName}\"",
-            'Pragma'              => 'no-cache',
-            'Cache-Control'       => 'must-revalidate, post-check=0, pre-check=0',
-            'Expires'             => '0',
-        ];
-
-        return response()->stream(function () use ($dbName) {
-            $out = fopen('php://output', 'w');
-
-            // Encabezado institucional
-            fwrite($out, "-- =====================================================================\n");
-            fwrite($out, "-- TENEBRIOS GOLD · BIO-GEST - COPIA DE SEGURIDAD MYSQL OFICIAL\n");
-            fwrite($out, "-- Base de datos: {$dbName}\n");
-            fwrite($out, "-- Generado el: " . now()->format('Y-m-d H:i:s') . "\n");
-            fwrite($out, "-- Generado por usuario ID: " . (auth()->id() ?? '1') . " (" . (auth()->user()->correo ?? 'admin@tenebriosgold.com') . ")\n");
-            fwrite($out, "-- =====================================================================\n\n");
-            fwrite($out, "SET FOREIGN_KEY_CHECKS=0;\n");
-            fwrite($out, "SET SQL_MODE = \"NO_AUTO_VALUE_ON_ZERO\";\n");
-            fwrite($out, "SET time_zone = \"-05:00\";\n\n");
-
-            // Obtener todas las tablas
-            $tablesRows = DB::select('SHOW TABLES');
-            $tables = [];
-            foreach ($tablesRows as $tr) {
-                $trArr = (array) $tr;
-                $tables[] = reset($trArr);
+        try {
+            $mime = mime_content_type($ruta) ?: null;
+            $info = @getimagesize($ruta);
+            if (!$mime || !str_starts_with($mime, 'image/') || !$info || empty($info[0]) || empty($info[1])) {
+                return self::$imagenesCache[$clave] = null;
             }
 
-            foreach ($tables as $table) {
-                fwrite($out, "\n-- -------------------------------------------------------------\n");
-                fwrite($out, "-- Estructura de tabla para `{$table}`\n");
-                fwrite($out, "-- -------------------------------------------------------------\n");
-                fwrite($out, "DROP TABLE IF EXISTS `{$table}`;\n");
+            $bytes = null;
+            $mimeSalida = $mime;
+            if ($info[0] > $anchoMaximo) {
+                $nuevoAncho = $anchoMaximo;
+                $nuevoAlto  = max(1, (int) round($info[1] * ($anchoMaximo / $info[0])));
 
-                $createTable = DB::select("SHOW CREATE TABLE `{$table}`");
-                $createArr = (array) $createTable[0];
-                $createSql = $createArr['Create Table'] ?? '';
-                fwrite($out, $createSql . ";\n\n");
+                $destino = imagecreatetruecolor($nuevoAncho, $nuevoAlto);
+                imagealphablending($destino, false);
+                imagesavealpha($destino, true);
 
-                // Datos de la tabla
-                $rows = DB::table($table)->get();
-                if ($rows->count() > 0) {
-                    fwrite($out, "-- Volcado de datos para `{$table}` (" . $rows->count() . " registros)\n");
+                $origen = match ($mime) {
+                    'image/jpeg' => @imagecreatefromjpeg($ruta),
+                    'image/png'  => @imagecreatefrompng($ruta),
+                    'image/webp' => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($ruta) : false,
+                    'image/gif'  => @imagecreatefromgif($ruta),
+                    default      => false,
+                };
 
-                    $chunks = $rows->chunk(50);
-                    foreach ($chunks as $chunk) {
-                        $insertValues = [];
-                        foreach ($chunk as $row) {
-                            $rowArray = (array) $row;
-                            $escapedValues = array_map(function ($val) {
-                                if (is_null($val)) {
-                                    return 'NULL';
-                                }
-                                return "'" . addslashes((string) $val) . "'";
-                            }, $rowArray);
-                            $insertValues[] = "(" . implode(', ', $escapedValues) . ")";
-                        }
+                if ($origen !== false) {
+                    imagecopyresampled($destino, $origen, 0, 0, 0, 0, $nuevoAncho, $nuevoAlto, $info[0], $info[1]);
 
-                        $firstRowCols = array_keys((array) $chunk->first());
-                        $colsSql = "`" . implode('`, `', $firstRowCols) . "`";
-
-                        fwrite($out, "INSERT INTO `{$table}` ({$colsSql}) VALUES\n" . implode(",\n", $insertValues) . ";\n");
-                    }
-                    fwrite($out, "\n");
+                    ob_start();
+                    match ($mime) {
+                        'image/jpeg' => imagejpeg($destino, null, 85),
+                        'image/png'  => imagepng($destino, null, 6),
+                        'image/webp' => function_exists('imagewebp')
+                            ? imagewebp($destino, null, 82)
+                            : (($mimeSalida = 'image/png') && imagepng($destino, null, 6)),
+                        'image/gif'  => imagegif($destino),
+                        default      => imagejpeg($destino, null, 85),
+                    };
+                    $bytes = ob_get_clean();
                 }
             }
 
-            fwrite($out, "SET FOREIGN_KEY_CHECKS=1;\n");
-            fwrite($out, "-- Fin del respaldo BIO-GEST\n");
-            fclose($out);
-        }, 200, $headers);
+            if (!$bytes) {
+                $bytes = file_get_contents($ruta);
+            }
+            if ($bytes === false) {
+                return self::$imagenesCache[$clave] = null;
+            }
+
+            return self::$imagenesCache[$clave] = 'data:' . $mimeSalida . ';base64,' . base64_encode($bytes);
+        } catch (\Throwable $e) {
+            return self::$imagenesCache[$clave] = null;
+        }
+    }
+
+    /**
+     * Resuelve la ruta de la imagen de un producto de forma segura (sin path traversal).
+     */
+    private function rutaImagenSegura(?string $imagen): ?string
+    {
+        if (!$imagen) {
+            return null;
+        }
+
+        $relativa = ltrim(str_replace('\\', '/', trim($imagen)), '/');
+        if ($relativa === '' || preg_match('#(^|/)\.\.($|/)#', $relativa)) {
+            return null;
+        }
+
+        $candidatas = [
+            public_path('assets/img/' . $relativa),
+            public_path('assets/img/productos/' . basename($relativa)),
+        ];
+
+        foreach ($candidatas as $ruta) {
+            if (is_file($ruta)) {
+                return $ruta;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Normaliza el campo beneficios (texto libre) en una lista limpia para el catálogo.
+     */
+    private function beneficiosComoLista(?string $beneficios): array
+    {
+        if (!$beneficios) {
+            return [];
+        }
+
+        $partes = preg_split('/(?:\r\n|\r|\n|;|\|)/u', $beneficios) ?: [];
+
+        return array_values(array_filter(array_map('trim', $partes), fn ($parte) => $parte !== ''));
     }
 }
