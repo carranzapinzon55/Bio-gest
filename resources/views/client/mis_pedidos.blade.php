@@ -45,11 +45,15 @@
                             <td style="padding:14px 8px;">
                                 @php
                                     $colores = [
-                                        'Pendiente'  => 'background:#fef3c7; color:#92400e;',
-                                        'Procesando' => 'background:#dbeafe; color:#1e40af;',
-                                        'Completado' => 'background:#dcfce7; color:#15803d;',
-                                        'Entregado'  => 'background:#dcfce7; color:#15803d;',
-                                        'Cancelado'  => 'background:#fee2e2; color:#b91c1c;',
+                                        'Pendiente'         => 'background:#fef3c7; color:#92400e;',
+                                        'Confirmado'        => 'background:#dbeafe; color:#1e40af;',
+                                        'Procesando'        => 'background:#dbeafe; color:#1e40af;',
+                                        'Enviado'           => 'background:#e0f2fe; color:#0369a1;',
+                                        'Despachado'        => 'background:#e0f2fe; color:#0369a1;',
+                                        'Listo para retiro' => 'background:#e0f2fe; color:#0369a1;',
+                                        'Completado'        => 'background:#dcfce7; color:#15803d;',
+                                        'Entregado'         => 'background:#dcfce7; color:#15803d;',
+                                        'Cancelado'         => 'background:#fee2e2; color:#b91c1c;',
                                     ];
                                     $estilo = $colores[$pedido->estado_pedido] ?? 'background:#f3f4f6; color:#374151;';
                                 @endphp

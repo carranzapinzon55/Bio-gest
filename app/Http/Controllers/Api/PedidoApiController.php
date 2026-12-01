@@ -224,7 +224,7 @@ class PedidoApiController extends Controller
         }
 
         $validator = Validator::make($request->all(), [
-            'estado_pedido' => 'required|in:Pendiente,Procesando,Despachado,Listo para retiro,Entregado,Completado,Cancelado',
+            'estado_pedido' => 'required|in:Pendiente,Confirmado,Procesando,Enviado,Despachado,Listo para retiro,Entregado,Completado,Cancelado',
             'estado_pago'   => 'nullable|string|max:20',
         ]);
 

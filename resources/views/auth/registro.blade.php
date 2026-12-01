@@ -69,10 +69,10 @@
 
                     <!-- Teléfono -->
                     <div class="input-form">
-                        <label for="telefono">Teléfono / Celular</label>
+                        <label for="telefono">Teléfono / Celular *</label>
                         <div class="input-campo">
                             <i class="fa-solid fa-phone"></i>
-                            <input type="tel" id="telefono" name="telefono" value="{{ old('telefono') }}" placeholder="Ej: 3001234567" inputmode="numeric" maxlength="10" autocomplete="tel" pattern="[0-9]{1,10}">
+                            <input type="tel" id="telefono" name="telefono" value="{{ old('telefono') }}" placeholder="Ej: 3001234567" inputmode="numeric" minlength="7" maxlength="10" autocomplete="tel" pattern="[0-9]{7,10}" required>
                         </div>
                     </div>
 

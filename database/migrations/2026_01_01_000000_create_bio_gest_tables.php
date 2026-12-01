@@ -131,7 +131,9 @@ return new class extends Migration
             $table->string('estado_pago', 20)->default('Pendiente');
             $table->enum('estado_pedido', [
                 'Pendiente',
+                'Confirmado',
                 'Procesando',
+                'Enviado',
                 'Despachado',
                 'Listo para retiro',
                 'Entregado',

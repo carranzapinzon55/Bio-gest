@@ -60,8 +60,9 @@
                             <label style="display:block; font-size:0.78rem; color:#cbd5e1; margin-bottom:4px;">Estado Logístico:</label>
                             <select name="estado_pedido" style="width:100%; padding:8px 10px; border-radius:6px; border:1px solid #e4b353; background:#262626; color:#fff; font-weight:600;">
                                 <option value="Pendiente" {{ $pedido->estado_pedido === 'Pendiente' ? 'selected' : '' }}>Pendiente</option>
+                                <option value="Confirmado" {{ $pedido->estado_pedido === 'Confirmado' ? 'selected' : '' }}>Confirmado</option>
                                 <option value="Procesando" {{ $pedido->estado_pedido === 'Procesando' ? 'selected' : '' }}>Procesando</option>
-                                <option value="Enviado" {{ $pedido->estado_pedido === 'Despachado' ? 'selected' : '' }}>Enviado / Despachado</option>
+                                <option value="Enviado" {{ in_array($pedido->estado_pedido, ['Enviado', 'Despachado']) ? 'selected' : '' }}>Enviado / Despachado</option>
                                 <option value="Listo para retiro" {{ $pedido->estado_pedido === 'Listo para retiro' ? 'selected' : '' }}>Listo para retiro</option>
                                 <option value="Entregado" {{ $pedido->estado_pedido === 'Entregado' ? 'selected' : '' }}>Entregado</option>
                                 <option value="Completado" {{ $pedido->estado_pedido === 'Completado' ? 'selected' : '' }}>Completado</option>

@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Auth\PasswordRecoveryController;
 use App\Http\Controllers\Shop\HomeController;
 use App\Http\Controllers\Shop\CatalogoController;
 use App\Http\Controllers\Shop\CalculadoraController;
@@ -63,6 +64,12 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->name('login.post');
     Route::get('/registro', [AuthController::class, 'showRegistro'])->name('registro');
     Route::post('/registro', [AuthController::class, 'registro'])->name('registro.post');
+
+    // Recuperación segura de contraseña (verificación multifactor + token efímero de un solo uso)
+    Route::get('/recuperar-contrasena', [PasswordRecoveryController::class, 'showVerifyForm'])->name('password.request');
+    Route::post('/recuperar-contrasena', [PasswordRecoveryController::class, 'verifyIdentity'])->name('password.verify');
+    Route::get('/restablecer-contrasena/{token}', [PasswordRecoveryController::class, 'showResetForm'])->name('password.reset.form');
+    Route::post('/restablecer-contrasena', [PasswordRecoveryController::class, 'resetPassword'])->name('password.update');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');

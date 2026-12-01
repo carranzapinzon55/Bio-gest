@@ -103,11 +103,15 @@
                     <i class="fas fa-eye" id="togglePassword" onclick="togglePasswordVisibility('contrasena', this)" title="Mostrar / ocultar contraseña"></i>
                 </div>
 
-                <div class="contraseña-olvidada" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                <div class="contraseña-olvidada" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:15px;">
                     <label style="font-size:0.85rem; color:#666; cursor:pointer;">
                         <input type="checkbox" name="remember" {{ old('remember') ? 'checked' : '' }}> Recordarme
                     </label>
-                    <a href="{{ route('contacto.index') }}">¿Necesitas ayuda?</a>
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <a href="{{ route('password.request') }}" style="color:#b45309; font-weight:700;">¿Olvidaste tu contraseña?</a>
+                        <span style="color:#cbd5e1; user-select:none;">|</span>
+                        <a href="{{ route('contacto.index') }}">¿Necesitas ayuda?</a>
+                    </div>
                 </div>
 
                 <button type="submit" class="btn-submit">Iniciar sesión</button>

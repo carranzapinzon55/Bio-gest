@@ -58,7 +58,7 @@ class AuthController extends Controller
             'nombre'     => ['required', 'string', 'min:2', 'max:100', 'regex:/^[\pL\s\'-]+$/u'],
             'apellido'   => ['required', 'string', 'min:2', 'max:100', 'regex:/^[\pL\s\'-]+$/u'],
             'correo'     => ['required', 'email', 'max:150', 'unique:usuario,correo'],
-            'telefono'   => ['nullable', 'string', 'max:10', 'regex:/^[0-9]{7,10}$/'],
+            'telefono'   => ['required', 'string', 'max:10', 'regex:/^[0-9]{7,10}$/'],
             'perfil_uso' => ['required', 'in:Inicio de criadero,Alimentación continua,Proyecto comercial / Gran escala,Mascota única'],
             'contrasena' => ['required', 'string', 'min:8', 'regex:/^(?=.*[A-Za-zÁÉÍÓÚÜÑáéíóúüñ])(?=.*\d).+$/', 'confirmed'],
         ], [
@@ -71,6 +71,7 @@ class AuthController extends Controller
             'correo.required'      => 'El correo electrónico es obligatorio.',
             'correo.email'         => 'Ingresa un correo electrónico válido.',
             'correo.unique'        => 'Ya existe una cuenta registrada con este correo electrónico.',
+            'telefono.required'    => 'El teléfono es obligatorio para la seguridad y recuperación de tu cuenta.',
             'telefono.regex'       => 'El teléfono debe contener únicamente números (entre 7 y 10 dígitos).',
             'contrasena.required'  => 'La contraseña es obligatoria.',
             'contrasena.min'       => 'La contraseña debe tener mínimo 8 caracteres.',
