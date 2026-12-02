@@ -1,68 +1,101 @@
-/* ============================================================
-   ESTILOS DE LA PÁGINA DE ENVÍOS Y POLÍTICAS - BIO-GEST
-   ============================================================ */
+/* ==========================================================================
+   ESTILOS DE LA PÁGINA DE ENVÍOS Y GARANTÍAS - BIO-GEST / TENEBRIOS GOLD
+   Hereda reset, tokens, contenedor base (.tg-page-shell) y shell de index_style.css
+   ========================================================================== */
 
+.envios-cards {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(14px, 2.5vw, 20px);
+}
+
+.envios-card {
+    background: #ffffff;
+    padding: clamp(16px, 3vw, 25px);
+    border-radius: 10px;
+    border: 1px solid #eef0f3;
+    border-left: 4px solid var(--primary-gold, #e4b353);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+    min-width: 0;
+}
+
+.envios-card__title {
+    color: #151515;
+    font-size: clamp(1.06rem, 1rem + 0.35vw, 1.22rem);
+    font-weight: 800;
+    margin: 0 0 8px 0;
+    line-height: 1.3;
+}
+
+.envios-card__text {
+    max-width: 65ch;
+    color: #444444;
+    font-size: clamp(0.93rem, 0.9rem + 0.16vw, 1rem);
+    line-height: 1.7;
+    overflow-wrap: break-word;
+}
+
+/* Clases estructuradas heredadas mantenidas con lectura óptima */
 .seccion-envios {
     background: #ffffff;
-    padding: 40px;
-    border-radius: 8px;
+    padding: clamp(18px, 3.5vw, 40px);
+    border-radius: 10px;
     border: 1px solid #e0e0e0;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
-    margin-bottom: 40px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+    margin-bottom: clamp(24px, 4vw, 40px);
 }
 
 .titulo-seccion {
-    font-size: 2rem;
+    font-size: clamp(1.4rem, 1.15rem + 1vw, 2rem);
     color: #111827;
     margin-bottom: 10px;
-    font-weight: bold;
+    font-weight: 700;
 }
 
 .subtitulo-envios {
-    font-size: 1.05rem;
+    font-size: clamp(0.95rem, 0.92rem + 0.18vw, 1.05rem);
     color: #4b5563;
-    margin-bottom: 30px;
+    margin-bottom: clamp(20px, 3vw, 30px);
     line-height: 1.6;
+    max-width: 65ch;
 }
 
-/* Cuadrícula de tarifas destacadas */
 .grid-tarifas {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 20px;
-    margin-bottom: 40px;
+    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+    gap: clamp(14px, 2.5vw, 20px);
+    margin-bottom: clamp(24px, 4vw, 40px);
 }
 
 .card-tarifa {
     background: #fdf8f0;
     border: 1px solid #fde68a;
     border-radius: 8px;
-    padding: 25px;
+    padding: clamp(16px, 3vw, 25px);
     text-align: center;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
 }
 
 .card-tarifa h3 {
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     color: #1f2937;
     margin-bottom: 10px;
 }
 
 .precio-tarifa {
-    font-size: 1.6rem;
-    font-weight: bold;
-    color: #d97706;
+    font-size: clamp(1.3rem, 1.1rem + 0.6vw, 1.6rem);
+    font-weight: 700;
+    color: #b45309;
     margin-bottom: 8px;
 }
 
 .tiempo-tarifa {
     font-size: 0.9rem;
-    color: #6b7280;
+    color: #4b5563;
 }
 
-/* Bloques de políticas */
 .politica-bloque {
-    margin-bottom: 25px;
+    margin-bottom: 24px;
     border-bottom: 1px solid #f3f4f6;
     padding-bottom: 20px;
 }
@@ -74,19 +107,56 @@
 }
 
 .politica-bloque h2 {
-    font-size: 1.2rem;
+    font-size: 1.18rem;
     color: #1f2937;
     margin-bottom: 10px;
-    font-weight: bold;
+    font-weight: 700;
 }
 
 .politica-bloque p {
     font-size: 0.95rem;
     color: #4b5563;
-    line-height: 1.6;
+    line-height: 1.65;
     margin-bottom: 8px;
+    max-width: 65ch;
 }
 
 .politica-bloque strong {
     color: #111827;
+}
+
+/* ==========================================================================
+   BREAKPOINTS TABLET Y MÓVIL
+   ========================================================================== */
+@media (max-width: 1024px) {
+    .envios-card,
+    .seccion-envios {
+        padding: clamp(16px, 2.8vw, 24px);
+    }
+}
+
+@media (max-width: 768px) {
+    .envios-cards {
+        gap: 14px;
+    }
+
+    .envios-card {
+        padding: 16px;
+    }
+
+    .envios-card__title {
+        font-size: 1.05rem;
+    }
+
+    .envios-card__text {
+        font-size: 0.94rem;
+        line-height: 1.62;
+    }
+}
+
+@media (max-width: 480px) {
+    .envios-card {
+        padding: 14px;
+        border-radius: 8px;
+    }
 }

@@ -66,11 +66,15 @@ class DashboardController extends Controller
         }
 
         // 3. Gráfica 2: "Estado de Pedidos" (Dona: Pendiente, Confirmado/Enviado, Entregado, Cancelado)
+        $estadosCounts = Pedido::selectRaw('estado_pedido, COUNT(*) as total')
+            ->groupBy('estado_pedido')
+            ->pluck('total', 'estado_pedido');
+
         $chartPedidosEstados = [
-            'Pendiente'            => Pedido::where('estado_pedido', 'Pendiente')->count(),
-            'Confirmado / Enviado' => Pedido::whereIn('estado_pedido', ['Confirmado', 'Procesando', 'Enviado', 'Despachado'])->count(),
-            'Entregado'            => Pedido::whereIn('estado_pedido', ['Entregado', 'Completado'])->count(),
-            'Cancelado'            => Pedido::where('estado_pedido', 'Cancelado')->count(),
+            'Pendiente'            => (int) ($estadosCounts['Pendiente'] ?? 0),
+            'Confirmado / Enviado' => (int) (($estadosCounts['Confirmado'] ?? 0) + ($estadosCounts['Procesando'] ?? 0) + ($estadosCounts['Enviado'] ?? 0) + ($estadosCounts['Despachado'] ?? 0)),
+            'Entregado'            => (int) (($estadosCounts['Entregado'] ?? 0) + ($estadosCounts['Completado'] ?? 0)),
+            'Cancelado'            => (int) ($estadosCounts['Cancelado'] ?? 0),
         ];
 
         // 4. Tabla Inferior 1: "Pedidos Recientes" (últimos 5 pedidos con enlace al detalle)

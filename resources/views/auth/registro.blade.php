@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Crear Cuenta | BIO-GEST - Tenebrios Gold</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('assets/css/registro_style.css') }}?v={{ file_exists(public_path('assets/css/registro_style.css')) ? filemtime(public_path('assets/css/registro_style.css')) : time() }}">
@@ -28,8 +28,8 @@
                 </div>
 
                 @if($errors->any())
-                    <div style="background:#fee2e2; color:#b91c1c; padding:10px; margin-bottom:15px; border-radius:5px; text-align:left; font-size:0.85rem;">
-                        <ul style="margin:0; padding-left:20px;">
+                    <div class="registro-errors-alert" role="alert">
+                        <ul>
                             @foreach($errors->all() as $error)
                                 <li>{{ $error }}</li>
                             @endforeach
@@ -123,9 +123,9 @@
                     <a href="{{ route('login') }}">Inicia sesión</a>
                 </div>
 
-                <div style="text-align:center; margin-top:10px;">
-                    <a href="{{ route('contacto.index') }}" style="color:#64748b; font-size:0.85rem; text-decoration:none;">
-                        <i class="fa-regular fa-circle-question"></i> ¿Necesitas ayuda?
+                <div class="registro-help">
+                    <a href="{{ route('contacto.index') }}">
+                        <i class="fa-regular fa-circle-question" aria-hidden="true"></i> ¿Necesitas ayuda?
                     </a>
                 </div>
 

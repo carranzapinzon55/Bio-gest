@@ -25,12 +25,15 @@ class AppServiceProvider extends ServiceProvider
         // Paginación global sin Tailwind: se usa la vista Bootstrap 5 personalizada de Tenebrios Gold.
         Paginator::useBootstrapFive();
 
-        // Compartir conteo de alertas de stock bajo con todas las vistas administrativas
+        // Compartir conteo de alertas de stock bajo con todas las vistas administrativas (una sola consulta por petición)
         View::composer(['layouts.admin', 'layouts.app', 'admin.*'], function ($view) {
-            try {
-                $conteoAlertasStock = Producto::alertaStock()->count();
-            } catch (\Throwable $e) {
-                $conteoAlertasStock = 0;
+            static $conteoAlertasStock = null;
+            if ($conteoAlertasStock === null) {
+                try {
+                    $conteoAlertasStock = Producto::alertaStock()->count();
+                } catch (\Throwable $e) {
+                    $conteoAlertasStock = 0;
+                }
             }
             $view->with('conteoAlertasStock', $conteoAlertasStock);
         });

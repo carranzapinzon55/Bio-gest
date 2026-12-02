@@ -1,283 +1,446 @@
-/* ============================================================
-   ESTILOS ESPECÍFICOS: MIS PEDIDOS / PANEL DE CUENTA - TENEBRIOS GOLD
-   ============================================================ */
+/* ==========================================================================
+   ESTILOS DE MIS PEDIDOS Y DETALLE DE PEDIDO - TENEBRIOS GOLD (BIO-GEST)
+   Hereda reset, tokens, header, nav y footer desde index_style.css
+   ========================================================================== */
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+.pedidos-shell {
+    width: var(--container-width, min(1000px, 100% - clamp(24px, 4vw, 48px)));
+    max-width: 1000px;
+    margin: clamp(20px, 3.5vw, 40px) auto clamp(32px, 5vw, 56px);
+    min-width: 0;
 }
 
-body {
-    background-color: #f8f9fa;
-    color: #333333;
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-}
-
-/* --- HEADER Y NAVEGACIÓN HEREDADOS DE index_style.css --- */
-
-/* --- CONTENEDOR Y LAYOUT DE CUENTA --- */
-.contenedor-principal {
-    max-width: 1200px;
-    width: 90%;
-    margin: 40px auto;
-    flex: 1;
-}
-
-.layout-cuenta {
-    display: grid;
-    grid-template-columns: 260px 1fr;
-    gap: 30px;
-    align-items: start;
-}
-
-@media (max-width: 768px) {
-    .layout-cuenta {
-        grid-template-columns: 1fr;
-    }
-}
-
-/* Sidebar / Menú Lateral */
-.sidebar-cuenta {
-    background: #ffffff;
-    border-radius: 10px;
-    border: 1px solid #e5e7eb;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
-    overflow: hidden;
-}
-
-.menu-cuenta {
-    display: flex;
-    flex-direction: column;
-}
-
-.item-menu {
-    padding: 15px 20px;
-    color: #4b5563;
-    text-decoration: none;
-    font-size: 0.95rem;
-    font-weight: 500;
-    border-bottom: 1px solid #f3f4f6;
-    transition: all 0.2s ease;
-}
-
-.item-menu:last-child {
-    border-bottom: none;
-}
-
-.item-menu:hover {
-    background-color: #fdf8f0;
-    color: #e6a100;
-    padding-left: 25px;
-}
-
-.item-menu.activo {
-    background-color: #fdf8f0;
-    color: #e6a100;
-    border-left: 4px solid #e6a100;
-    font-weight: bold;
-}
-
-.item-menu.cerrar-sesion {
-    color: #dc2626;
-}
-
-.item-menu.cerrar-sesion:hover {
-    background-color: #fef2f2;
-    color: #b91c1c;
-}
-
-/* Contenido Central */
-.contenido-cuenta {
-    background: #ffffff;
-    border-radius: 10px;
-    border: 1px solid #e5e7eb;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
-    padding: 30px;
-}
-
-.titulo-seccion {
-    font-size: 1.6rem;
-    color: #111111;
-    margin-bottom: 25px;
-    font-weight: bold;
-    border-bottom: 2px solid #f3f4f6;
+.pedidos-title {
+    color: #151515;
+    font-size: clamp(1.3rem, 1.05rem + 1vw, 1.8rem);
+    font-weight: 800;
+    line-height: 1.25;
+    border-bottom: 3px solid var(--primary-gold, #e4b353);
     padding-bottom: 12px;
+    margin-bottom: clamp(18px, 3vw, 25px);
 }
 
-/* --- TABLA DE PEDIDOS --- */
-.card-tabla {
+.pedidos-title i {
+    color: var(--primary-gold, #e4b353);
+    margin-right: 6px;
+}
+
+.pedidos-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: clamp(16px, 3vw, 28px);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+    border: 1px solid #eef0f3;
+    min-width: 0;
+}
+
+.pedidos-empty {
+    text-align: center;
+    padding: clamp(28px, 5vw, 44px) 16px;
+}
+
+.pedidos-empty__icon {
+    font-size: 3rem;
+    color: #cbd5e1;
+    margin-bottom: 15px;
+    display: block;
+}
+
+.pedidos-empty__text {
+    color: #64748b;
+    font-size: 1.05rem;
+    margin-bottom: 20px;
+}
+
+.pedidos-empty__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    background: #151515;
+    color: var(--primary-gold, #e4b353);
+    padding: 10px 22px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.table-responsive {
+    width: 100%;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
+.pedidos-table,
 .tabla-pedidos {
     width: 100%;
     border-collapse: collapse;
     text-align: left;
-    margin-top: 10px;
 }
 
+.pedidos-table thead tr,
+.tabla-pedidos thead tr {
+    border-bottom: 2px solid #eeeeee;
+    color: #64748b;
+    font-size: 0.88rem;
+}
+
+.pedidos-table th,
 .tabla-pedidos th {
-    background-color: #fdf8f0;
-    color: #1f2937;
-    padding: 14px 16px;
-    font-size: 0.95rem;
-    font-weight: 600;
-    border-bottom: 2px solid #e5e7eb;
+    padding: 12px 10px;
+    font-weight: 700;
+    white-space: nowrap;
 }
 
+.pedidos-table th.is-right { text-align: right; }
+.pedidos-table th.is-center { text-align: center; }
+
+.pedidos-table tbody tr,
+.tabla-pedidos tbody tr {
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.pedidos-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.pedidos-table td,
 .tabla-pedidos td {
-    padding: 14px 16px;
+    padding: 14px 10px;
     color: #4b5563;
-    font-size: 0.95rem;
-    border-bottom: 1px solid #f3f4f6;
+    font-size: 0.92rem;
+    vertical-align: middle;
 }
 
+.pedidos-table tbody tr:hover,
 .tabla-pedidos tbody tr:hover {
     background-color: #fafafa;
 }
 
-.id-pedido {
-    font-weight: bold;
-    color: #111111;
+.pedido-cell-num {
+    font-weight: 700;
+    color: #151515;
 }
 
-.precio-total {
-    font-weight: bold;
-    color: #059669;
+.pedido-cell-date {
+    color: #555555;
 }
 
-/* Badges de Estado */
-.badge-estado {
-    display: inline-block;
-    padding: 5px 12px;
-    border-radius: 20px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    text-align: center;
+.pedido-cell-total {
+    font-weight: 700;
+    color: #151515;
+    white-space: nowrap;
 }
 
-.badge-estado.enviado {
-    background-color: #dbeafe;
-    color: #1e40af;
+.pedido-cell-action {
+    text-align: right;
 }
 
-.badge-estado.entregado {
-    background-color: #d1fae5;
-    color: #065f46;
+.pedido-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
 }
 
-.badge-estado.enproceso, .badge-estado.proceso {
-    background-color: #fef3c7;
-    color: #92400e;
-}
+.pedido-badge--pendiente { background: #fef3c7; color: #92400e; }
+.pedido-badge--procesando { background: #dbeafe; color: #1e40af; }
+.pedido-badge--completado { background: #dcfce7; color: #15803d; }
+.pedido-badge--cancelado { background: #fee2e2; color: #b91c1c; }
+.pedido-badge--default { background: #f3f4f6; color: #374151; }
 
-.badge-estado.completado {
-    background-color: #d1fae5;
-    color: #065f46;
-}
-
-/* Botón de detalle */
-.btn-detalle {
-    background-color: #111111;
-    color: #ffffff;
-    border: none;
-    padding: 7px 14px;
-    border-radius: 6px;
-    font-size: 0.85rem;
-    cursor: pointer;
-    transition: background 0.2s ease;
-}
-
-.btn-detalle:hover {
-    background-color: #e6a100;
-    color: #111111;
-}
-
-/* --- FOOTER --- */
-.main-footer {
-    background-color: #111111;
-    color: #9ca3af;
-    padding: 40px 30px 20px;
-    margin-top: auto;
-}
-
-.footer-grid {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 30px;
-    margin-bottom: 30px;
-}
-
-.footer-brand .logo-container {
-    gap: 10px;
-}
-
-.footer-brand .brand-title {
-    font-size: 1rem;
-}
-
-.footer-col h4 {
-    color: #ffffff;
-    font-size: 1.05rem;
-    margin-bottom: 15px;
-    font-weight: 600;
-}
-
-.footer-col ul {
-    list-style: none;
-}
-
-.footer-col ul li {
-    margin-bottom: 8px;
-}
-
-.footer-col ul li a {
-    color: #9ca3af;
-    text-decoration: none;
-    transition: color 0.2s ease;
-    font-size: 0.9rem;
-}
-
-.footer-col ul li a:hover {
-    color: #e6a100;
-}
-
-.redes-sociales {
-    display: flex;
-    gap: 12px;
-}
-
-.icon-social {
-    display: flex;
+.pedido-btn-detalle {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
-    background-color: #222222;
-    color: #ffffff;
-    border-radius: 50%;
+    min-height: 40px;
+    min-width: 44px;
+    background: #151515;
+    color: var(--primary-gold, #e4b353);
+    padding: 8px 14px;
+    border-radius: 6px;
     text-decoration: none;
-    transition: background 0.2s ease, color 0.2s ease;
-    font-weight: bold;
+    font-size: 0.86rem;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: background-color 0.2s ease;
 }
 
-.icon-social:hover {
-    background-color: #e6a100;
-    color: #111111;
+.pedido-btn-detalle:hover {
+    background: #000000;
 }
 
-.footer-bottom {
-    max-width: 1200px;
-    margin: 0 auto;
-    border-top: 1px solid #222222;
-    padding-top: 20px;
-    text-align: center;
+/* ==========================================================================
+   DETALLE DE PEDIDO (detalle_pedido.blade.php)
+   ========================================================================== */
+.pedido-detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.pedido-detail-title {
+    color: #151515;
+    font-size: clamp(1.28rem, 1.04rem + 1vw, 1.75rem);
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.pedido-back-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 9px 16px;
+    border-radius: 8px;
+    background: #f3f4f6;
+    color: #151515;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: background-color 0.2s ease;
+}
+
+.pedido-back-btn:hover {
+    background: #e5e7eb;
+}
+
+.pedido-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.pedido-meta-col {
+    min-width: 0;
+}
+
+.pedido-meta-label {
+    margin: 0 0 8px 0;
+    color: #64748b;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.pedido-meta-status {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #151515;
+    display: block;
+}
+
+.pedido-meta-sub {
+    color: #64748b;
+    font-size: 0.88rem;
+    margin-top: 4px;
+    overflow-wrap: break-word;
+}
+
+.pedido-meta-address {
+    color: #151515;
+    font-weight: 600;
+    overflow-wrap: break-word;
+}
+
+.pedido-items-heading {
+    color: #151515;
+    font-size: 1.1rem;
+    font-weight: 800;
+    margin-bottom: 14px;
+}
+
+.pedido-items-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 22px;
+}
+
+.pedido-items-table thead tr {
+    border-bottom: 2px solid #eeeeee;
+    text-align: left;
+    color: #64748b;
     font-size: 0.85rem;
-    color: #6b7280;
+}
+
+.pedido-items-table th {
+    padding: 8px 6px;
+}
+
+.pedido-items-table th.is-center { text-align: center; }
+.pedido-items-table th.is-right { text-align: right; }
+
+.pedido-items-table tbody tr {
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.pedido-items-table td {
+    padding: 12px 6px;
+    vertical-align: middle;
+}
+
+.pedido-item-name { font-weight: 600; color: #151515; overflow-wrap: break-word; }
+.pedido-item-qty { text-align: center; color: #334155; }
+.pedido-item-price { text-align: right; color: #555555; white-space: nowrap; }
+.pedido-item-subtotal { text-align: right; font-weight: 700; color: #151515; white-space: nowrap; }
+
+.pedido-totals-box {
+    border-top: 2px solid #eeeeee;
+    padding-top: 15px;
+    max-width: 320px;
+    margin-left: auto;
+}
+
+.pedido-totals-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+    color: #555555;
+    font-size: 0.95rem;
+}
+
+.pedido-totals-final {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: clamp(1.12rem, 1.04rem + 0.35vw, 1.25rem);
+    font-weight: 800;
+    color: #151515;
+    padding-top: 10px;
+    border-top: 1px solid #eeeeee;
+}
+
+/* ==========================================================================
+   BREAKPOINTS MÓVIL Y TABLET
+   ========================================================================== */
+@media (max-width: 768px) {
+    .pedidos-table thead {
+        display: none;
+    }
+
+    .pedidos-table tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .pedidos-table tbody tr {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 14px;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: #fafafa;
+    }
+
+    .pedidos-table td {
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        text-align: right;
+    }
+
+    .pedidos-table td[data-label]::before {
+        content: attr(data-label);
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #64748b;
+        text-align: left;
+    }
+
+    .pedido-cell-action {
+        padding-top: 6px !important;
+        border-top: 1px dashed #e2e8f0;
+    }
+
+    .pedido-cell-action::before {
+        display: none;
+    }
+
+    .pedido-btn-detalle {
+        width: 100%;
+        min-height: 44px;
+    }
+}
+
+@media (max-width: 640px) {
+    .pedido-meta-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .pedido-items-table thead {
+        display: none;
+    }
+
+    .pedido-items-table tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .pedido-items-table tbody tr {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        background: #fafafa;
+    }
+
+    .pedido-items-table td {
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        text-align: right;
+    }
+
+    .pedido-items-table td[data-label]::before {
+        content: attr(data-label);
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #64748b;
+        text-align: left;
+    }
+
+    .pedido-item-name {
+        font-size: 0.98rem;
+        padding-bottom: 4px !important;
+        border-bottom: 1px solid #e2e8f0;
+        justify-content: flex-start !important;
+        text-align: left !important;
+    }
+
+    .pedido-item-name::before {
+        display: none;
+    }
+
+    .pedido-totals-box {
+        max-width: 100%;
+        width: 100%;
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .pedido-back-btn {
+        width: 100%;
+    }
 }

@@ -3,81 +3,81 @@
 @section('title', 'Carrito de Compras | Tenebrios Gold')
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('assets/css/carrito_style.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/css/carrito_style.css') }}?v={{ file_exists(public_path('assets/css/carrito_style.css')) ? filemtime(public_path('assets/css/carrito_style.css')) : time() }}">
 @endpush
 
 @section('content')
-<div style="max-width:1000px; margin:40px auto; padding:0 20px;">
-    <h1 style="color:#151515; border-bottom:3px solid #e4b353; padding-bottom:12px; margin-bottom:25px;">
-        <i class="fas fa-shopping-cart" style="color:#e4b353;"></i> Tu Carrito de Compras
+<div class="carrito-container">
+    <h1 class="carrito-title">
+        <i class="fas fa-shopping-cart" aria-hidden="true"></i> Tu Carrito de Compras
     </h1>
 
     @if(session('success'))
-        <div style="background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; padding:12px 16px; border-radius:8px; margin-bottom:20px; font-weight:600;">
-            <i class="fas fa-check-circle"></i> {{ session('success') }}
+        <div class="carrito-alert carrito-alert--success" role="status">
+            <i class="fas fa-check-circle" aria-hidden="true"></i> {{ session('success') }}
         </div>
     @endif
 
     @if(session('error'))
-        <div style="background:#fef2f2; color:#991b1b; border:1px solid #fecaca; padding:12px 16px; border-radius:8px; margin-bottom:20px; font-weight:600;">
-            <i class="fas fa-exclamation-circle"></i> {{ session('error') }}
+        <div class="carrito-alert carrito-alert--error" role="alert">
+            <i class="fas fa-exclamation-circle" aria-hidden="true"></i> {{ session('error') }}
         </div>
     @endif
 
     @if(empty($carrito))
-        <div style="background:#fff; border-radius:10px; padding:60px 20px; text-align:center; box-shadow:0 3px 12px rgba(0,0,0,0.06);">
-            <i class="fas fa-shopping-basket" style="font-size:3.5rem; color:#cbd5e1; margin-bottom:15px;"></i>
-            <h2 style="color:#333; margin-bottom:10px;">Tu carrito está vacío</h2>
-            <p style="color:#777; margin-bottom:25px;">Aún no has agregado paquetes de larvas o pie de cría.</p>
-            <a href="{{ route('catalogo.index') }}" style="background:#151515; color:#e4b353; padding:12px 25px; border-radius:6px; text-decoration:none; font-weight:700;">
-                <i class="fas fa-store"></i> Explorar Catálogo
+        <div class="carrito-empty">
+            <i class="fas fa-shopping-basket carrito-empty__icon" aria-hidden="true"></i>
+            <h2 class="carrito-empty__title">Tu carrito está vacío</h2>
+            <p class="carrito-empty__text">Aún no has agregado paquetes de larvas o pie de cría.</p>
+            <a href="{{ route('catalogo.index') }}" class="carrito-empty__btn">
+                <i class="fas fa-store" aria-hidden="true"></i> Explorar Catálogo
             </a>
         </div>
     @else
-        <div style="display:grid; grid-template-columns:2fr 1fr; gap:30px; align-items:start;">
+        <div class="carrito-layout">
             <!-- Lista de Productos en el Carrito -->
-            <div style="background:#fff; border-radius:10px; padding:20px; box-shadow:0 3px 12px rgba(0,0,0,0.06);">
-                <table style="width:100%; border-collapse:collapse;">
+            <div class="carrito-items-card">
+                <table class="carrito-table">
                     <thead>
-                        <tr style="border-bottom:2px solid #eee; text-align:left; color:#666; font-size:0.9rem;">
-                            <th style="padding-bottom:12px;">Producto</th>
-                            <th style="padding-bottom:12px; text-align:center;">Precio</th>
-                            <th style="padding-bottom:12px; text-align:center;">Cantidad</th>
-                            <th style="padding-bottom:12px; text-align:right;">Subtotal</th>
-                            <th style="padding-bottom:12px;"></th>
+                        <tr>
+                            <th>Producto</th>
+                            <th class="is-center">Precio</th>
+                            <th class="is-center">Cantidad</th>
+                            <th class="is-right">Subtotal</th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach($carrito as $id => $item)
-                            @php 
+                            @php
                                 $itemSubtotal = $item['precio'] * $item['cantidad'];
                             @endphp
-                            <tr style="border-bottom:1px solid #f0f0f0;">
-                                <td style="padding:15px 0;">
-                                    <div style="font-weight:700; color:#151515;">{{ $item['nombre_producto'] }}</div>
+                            <tr>
+                                <td class="carrito-cell-product">
+                                    {{ $item['nombre_producto'] }}
                                 </td>
-                                <td style="padding:15px 0; text-align:center; color:#555;">
+                                <td class="carrito-cell-price" data-label="Precio unitario">
                                     ${{ number_format($item['precio'], 0, ',', '.') }}
                                 </td>
-                                <td style="padding:15px 0; text-align:center;">
-                                    <form action="{{ route('carrito.actualizar', $id) }}" method="POST" style="display:inline-flex; align-items:center; gap:5px;">
+                                <td class="carrito-cell-qty" data-label="Cantidad">
+                                    <form action="{{ route('carrito.actualizar', $id) }}" method="POST" class="carrito-qty-form">
                                         @csrf
                                         @method('PATCH')
-                                        <input type="number" name="cantidad" value="{{ $item['cantidad'] }}" min="1" style="width:55px; padding:5px; text-align:center; border:1px solid #ccc; border-radius:4px;">
-                                        <button type="submit" style="background:#f3f4f6; border:1px solid #ccc; padding:5px 8px; border-radius:4px; cursor:pointer;" title="Actualizar">
-                                            <i class="fas fa-sync-alt" style="font-size:0.8rem;"></i>
+                                        <input type="number" name="cantidad" value="{{ $item['cantidad'] }}" min="1" class="carrito-qty-input" aria-label="Cantidad de {{ $item['nombre_producto'] }}">
+                                        <button type="submit" class="carrito-qty-btn" title="Actualizar" aria-label="Actualizar cantidad">
+                                            <i class="fas fa-sync-alt" aria-hidden="true"></i>
                                         </button>
                                     </form>
                                 </td>
-                                <td style="padding:15px 0; text-align:right; font-weight:700; color:#151515;">
+                                <td class="carrito-cell-subtotal" data-label="Subtotal">
                                     ${{ number_format($itemSubtotal, 0, ',', '.') }}
                                 </td>
-                                <td style="padding:15px 0; text-align:right;">
+                                <td class="carrito-cell-remove">
                                     <form action="{{ route('carrito.eliminar', $id) }}" method="POST">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" style="background:none; border:none; color:#ef4444; cursor:pointer; font-size:1.1rem;" title="Eliminar">
-                                            <i class="fas fa-trash-alt"></i>
+                                        <button type="submit" class="carrito-remove-btn" title="Eliminar" aria-label="Eliminar {{ $item['nombre_producto'] }}">
+                                            <i class="fas fa-trash-alt" aria-hidden="true"></i>
                                         </button>
                                     </form>
                                 </td>
@@ -88,47 +88,47 @@
             </div>
 
             <!-- Resumen de Compra -->
-            <div style="background:#fff; border-radius:10px; padding:25px; box-shadow:0 3px 12px rgba(0,0,0,0.06); border-top:4px solid #e4b353;">
-                <h3 style="color:#151515; margin-top:0; border-bottom:1px solid #eee; padding-bottom:12px;">Resumen</h3>
-                
-                <div style="display:flex; justify-content:space-between; margin:12px 0; color:#555;">
+            <aside class="carrito-summary-card" id="carritoResumenCard">
+                <h3 class="carrito-summary-title">Resumen</h3>
+
+                <div class="carrito-summary-row">
                     <span>Subtotal:</span>
-                    <span style="font-weight:700;">${{ number_format($subtotal, 0, ',', '.') }}</span>
+                    <strong>${{ number_format($subtotal, 0, ',', '.') }}</strong>
                 </div>
 
                 <!-- Bloque de Cupón Promocional -->
-                <div style="background:#fdf8f0; border:1px solid #fde68a; border-radius:8px; padding:12px; margin:15px 0;">
-                    <form action="{{ route('carrito.cupon.aplicar') }}" method="POST" style="display:flex; gap:8px;">
+                <div class="carrito-coupon-box">
+                    <form action="{{ route('carrito.cupon.aplicar') }}" method="POST" class="carrito-coupon-form">
                         @csrf
-                        <input type="text" name="codigo_cupon" value="{{ $cuponAplicado['codigo'] ?? '' }}" placeholder="Código de cupón" style="flex:1; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.85rem; text-transform:uppercase;">
-                        <button type="submit" style="background:#111111; color:#e4b353; border:none; padding:8px 14px; border-radius:6px; font-weight:700; font-size:0.82rem; cursor:pointer;">
+                        <input type="text" name="codigo_cupon" value="{{ $cuponAplicado['codigo'] ?? '' }}" placeholder="Código de cupón" class="carrito-coupon-input" aria-label="Código de cupón">
+                        <button type="submit" class="carrito-coupon-apply-btn">
                             Aplicar
                         </button>
                     </form>
 
                     @if(!empty($cuponAplicado))
-                        <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #fcd34d; font-size:0.82rem; color:#15803d; display:flex; justify-content:space-between; align-items:center;">
+                        <div class="carrito-coupon-applied">
                             <div>
-                                <i class="fas fa-tag"></i> <strong>{{ $cuponAplicado['nombre'] ?? $cuponAplicado['codigo'] }}</strong>
-                                <span style="color:#4b5563;">(-{{ number_format($cuponAplicado['porcentaje'], 0) }}%)</span>
+                                <i class="fas fa-tag" aria-hidden="true"></i> <strong>{{ $cuponAplicado['nombre'] ?? $cuponAplicado['codigo'] }}</strong>
+                                <span class="carrito-coupon-applied__pct">(-{{ number_format($cuponAplicado['porcentaje'], 0) }}%)</span>
                             </div>
-                            <form action="{{ route('carrito.cupon.quitar') }}" method="POST" style="margin:0;">
+                            <form action="{{ route('carrito.cupon.quitar') }}" method="POST">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" style="background:none; border:none; color:#b91c1c; font-weight:700; cursor:pointer; font-size:0.8rem; text-decoration:underline;">
+                                <button type="submit" class="carrito-coupon-remove-btn">
                                     Quitar
                                 </button>
                             </form>
                         </div>
                     @elseif(isset($promocionesDisponibles) && $promocionesDisponibles->isNotEmpty())
-                        <div style="margin-top:10px; font-size:0.78rem; color:#92400e;">
+                        <div class="carrito-promos-list">
                             <strong>Promociones disponibles:</strong>
-                            <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:5px;">
+                            <div class="carrito-promos-chips">
                                 @foreach($promocionesDisponibles as $promoDisp)
-                                    <form action="{{ route('carrito.cupon.aplicar') }}" method="POST" style="margin:0; display:inline;">
+                                    <form action="{{ route('carrito.cupon.aplicar') }}" method="POST" class="carrito-promo-chip-form">
                                         @csrf
                                         <input type="hidden" name="codigo_cupon" value="{{ $promoDisp->codigo_cupon }}">
-                                        <button type="submit" style="background:#111111; color:#e4b353; border:none; padding:3px 8px; border-radius:4px; font-size:0.75rem; font-weight:700; cursor:pointer;" title="Click para aplicar: {{ $promoDisp->nombre_comercial }}">
+                                        <button type="submit" class="carrito-promo-chip-btn" title="Click para aplicar: {{ $promoDisp->nombre_comercial }}">
                                             {{ $promoDisp->nombre_comercial }} ({{ number_format($promoDisp->descuento_porcentaje, 0) }}% OFF)
                                         </button>
                                     </form>
@@ -139,32 +139,43 @@
                 </div>
 
                 @if(!empty($descuentoMonto) && $descuentoMonto > 0)
-                    <div style="display:flex; justify-content:space-between; margin:12px 0; color:#15803d; font-weight:700;">
+                    <div class="carrito-summary-row carrito-summary-row--discount">
                         <span>Descuento ({{ $cuponAplicado['nombre'] ?? $cuponAplicado['codigo'] }}):</span>
                         <span>-${{ number_format($descuentoMonto, 0, ',', '.') }}</span>
                     </div>
                 @endif
 
-                <div style="display:flex; justify-content:space-between; margin:12px 0; color:#555;">
+                <div class="carrito-summary-row">
                     <span>Envío:</span>
                     <span>
                         @if($costoEnvio === 0.0 || $costoEnvio === 0)
-                            <strong style="color:#15803d;">¡GRATIS!</strong>
+                            <strong class="carrito-shipping-free">¡GRATIS!</strong>
                         @else
                             ${{ number_format($costoEnvio, 0, ',', '.') }}
                         @endif
                     </span>
                 </div>
 
-                <div style="display:flex; justify-content:space-between; margin:20px 0 25px 0; padding-top:12px; border-top:2px solid #eee; font-size:1.3rem; font-weight:800; color:#151515;">
+                <div class="carrito-summary-total">
                     <span>Total:</span>
                     <span>${{ number_format($total, 0, ',', '.') }} COP</span>
                 </div>
 
-                <a href="{{ route('checkout.index') }}" style="display:block; text-align:center; background:#151515; color:#e4b353; padding:14px; border-radius:8px; text-decoration:none; font-weight:700; font-size:1.05rem;">
-                    <i class="fas fa-credit-card"></i> Finalizar Compra
+                <a href="{{ route('checkout.index') }}" class="carrito-checkout-cta">
+                    <i class="fas fa-credit-card" aria-hidden="true"></i> Finalizar Compra
                 </a>
+            </aside>
+        </div>
+
+        <!-- Barra fija inferior en móvil para pago rápido -->
+        <div class="carrito-mobile-bar" aria-label="Resumen rápido de compra">
+            <div class="carrito-mobile-bar__total">
+                <span class="carrito-mobile-bar__label">Total a pagar</span>
+                <span class="carrito-mobile-bar__amount">${{ number_format($total, 0, ',', '.') }} COP</span>
             </div>
+            <a href="{{ route('checkout.index') }}" class="carrito-mobile-bar__cta">
+                <i class="fas fa-credit-card" aria-hidden="true"></i> Finalizar Compra
+            </a>
         </div>
     @endif
 </div>

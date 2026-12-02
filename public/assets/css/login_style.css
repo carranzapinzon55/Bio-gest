@@ -1,43 +1,95 @@
+/* ==========================================================================
+   ESTILOS DE INICIO DE SESIÓN - BIO-GEST / TENEBRIOS GOLD
+   ========================================================================== */
+
+:root {
+    --login-bg: #faf7f7e0;
+    --login-card: #ffffff;
+    --login-dark: #222523;
+    --login-dark-hover: #223520;
+    --login-gold: #e6a100;
+    --login-text: #1b1b1b;
+    --login-muted: #666666;
+    --login-border: rgba(148, 144, 144, 0.57);
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --touch-target: 44px;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    max-width: 100%;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+}
 
 /* ESTILO DEL BODY */
 body {
-    background-color: #faf7f7e0;
-    color: #070707d7;
+    background-color: var(--login-bg);
+    color: rgba(7, 7, 7, 0.85);
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
     display: flex;
     flex-direction: column;
-    align-items: center;       /* Centra horizontalmente todos los elementos de la página */
-    justify-content: center;   /* Centra verticalmente en la pantalla */
-    min-height: 100vh;         /* CORREGIDO: Ocupa el 100% de la altura de la ventana */
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    max-width: 100%;
+    overflow-x: clip;
     margin: 0;
-    padding: 20px;
-    box-sizing: border-box;
+    padding: max(20px, var(--safe-top)) max(16px, var(--safe-right)) max(24px, var(--safe-bottom)) max(16px, var(--safe-left));
+}
+
+main {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 0;
 }
 
 /* --- ESTILO DEL HEADER GENERAL --- */
 header {
     display: flex;
     flex-direction: column;
-    align-items: center;       
-    text-align: center;        
-    width: 100%;               
-    margin-top: 10px;
-    margin-bottom: 25px;       
+    align-items: center;
+    text-align: center;
+    width: 100%;
+    margin-top: 4px;
+    margin-bottom: clamp(16px, 3vw, 25px);
 }
 
-/* --- CONTENEDOR EXCLUSIVO PARA EL LOGO Y EL TEXTO --- */
+/* --- CONTENEDOR EXCLUSIVO PARA EL LOGO --- */
 .logo-container {
     display: flex;
     flex-direction: column;
-    align-items: center;      
+    align-items: center;
     text-align: center;
     width: 100%;
 }
 
+.logo-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    min-width: var(--touch-target);
+    min-height: var(--touch-target);
+}
+
 header img {
-    width: 120px;              /* Tamaño controlado y proporcional */
+    width: clamp(86px, 14vw, 120px);
     max-width: 150px;
     height: auto;
-    margin-bottom: 8px;
+    display: block;
+    margin-bottom: 6px;
 }
 
 .header-logo {
@@ -47,136 +99,366 @@ header img {
 }
 
 header h1 {
-    font-size: 30px;
+    font-size: clamp(1.4rem, 3vw, 1.875rem);
     margin: 0;
 }
 
-
-/*CONTENEDOR DE INICIO DE SESION*/
-.contenedor-login{
-    background:#ffffff;
-    width: 100%;
-    max-width: 600px;
-    padding: 50px 60px 60px 60px;
-    border-radius: 10px;
-    border: 1px solid #94909091;
-    box-shadow: 0px  4px 15px #8b83839f;
-    box-sizing: border-box;
+/* CONTENEDOR DE INICIO DE SESIÓN */
+.contenedor-login {
+    background: var(--login-card);
+    width: min(480px, 100%);
+    padding: clamp(22px, 5vw, 50px);
+    border-radius: 12px;
+    border: 1px solid var(--login-border);
+    box-shadow: 0 4px 15px rgba(139, 131, 131, 0.35);
+    min-width: 0;
 }
 
-/*CONTENEDOR DEL DE HEADER DE SESION*/
-.contenedor-header{
+/* ALERTAS DE AUTENTICACIÓN */
+.auth-alert {
+    padding: 10px 12px;
+    margin-bottom: 16px;
+    border-radius: 6px;
     text-align: center;
-    margin-bottom: 25px;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
 }
 
-.contenedor-header h2{
-    font-size: 28px;
-    margin-bottom: 5px;
+.auth-alert p {
+    margin: 2px 0;
 }
 
-.contenedor-header h4{
-    font-size: 16px;
-    color: #1b1b1b;
-    margin:0;
+.auth-alert--success {
+    background-color: #dcfce7;
+    color: #15803d;
 }
 
-/*INPUT DE CORREO ELECTRÓNICO Y CONTRASEÑA*/
+.auth-alert--info {
+    background-color: #e0f2fe;
+    color: #0369a1;
+}
 
-.input-contenedor{
+.auth-alert--error {
+    background-color: #fee2e2;
+    color: #b91c1c;
+}
+
+/* HEADER DE TARJETA */
+.contenedor-header {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.contenedor-header h2 {
+    font-size: clamp(1.38rem, 3vw, 1.75rem);
+    margin: 0 0 6px 0;
+    line-height: 1.25;
+}
+
+.contenedor-header h4 {
+    font-size: clamp(0.9rem, 1.5vw, 1rem);
+    color: var(--login-text);
+    font-weight: 500;
+    margin: 0;
+    line-height: 1.4;
+}
+
+/* INPUTS DE CORREO Y CONTRASEÑA */
+.input-contenedor {
     position: relative;
-    margin-bottom: 22px; /*SE POSICIONA LOS ICONOS DE LOS INPUTS*/
-}
-
-.input-contenedor input{
+    display: flex;
+    align-items: center;
+    margin-bottom: 18px;
     width: 100%;
-    padding: 14px 45px 14px 45px;
-    border: 1px solid #94909091;
+    min-width: 0;
+}
+
+.input-contenedor input[type="email"],
+.input-contenedor input[type="password"],
+.input-contenedor input[type="text"] {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 12px 16px 12px 42px;
+    border: 1px solid var(--login-border);
     border-radius: 8px;
-    font-size: 15px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    color: #111827;
+    background-color: #ffffff;
     outline: none;
-    transition: border-color 0.3s;
-    box-sizing: border-box;
+    margin: 0;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
-.input-contenedor input:focus{
-    border-color: #222523;    
+.input-contenedor.has-toggle input[type="password"],
+.input-contenedor.has-toggle input[type="text"] {
+    padding-right: 48px;
 }
 
-.input-contenedor i:first-child {
+.input-contenedor input:focus {
+    border-color: var(--login-dark);
+    box-shadow: 0 0 0 3px rgba(230, 161, 0, 0.14);
+}
+
+.input-contenedor .input-icon {
     position: absolute;
-    left: 16px;
+    left: 14px;
     top: 50%;
     transform: translateY(-50%);
-    color: #888;
+    color: #888888;
+    pointer-events: none;
+    z-index: 2;
 }
 
-.input-contenedor .fa-eye {
+.btn-toggle-password {
     position: absolute;
-    right: 15px;
+    right: 2px;
     top: 50%;
     transform: translateY(-50%);
+    width: var(--touch-target);
+    height: var(--touch-target);
+    min-width: var(--touch-target);
+    min-height: var(--touch-target);
+    padding: 0;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
     cursor: pointer;
-    color: #888;
+    color: #6b7280;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s ease, background-color 0.2s ease;
 }
 
-/*ESTILO ENLACE DE CONTRASEÑA OLVIDADA*/
+.btn-toggle-password:hover,
+.btn-toggle-password:focus-visible {
+    color: var(--login-gold);
+    background-color: rgba(230, 161, 0, 0.08);
+    outline: none;
+}
+
+.btn-toggle-password #togglePassword {
+    width: 100%;
+    height: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* OPCIONES Y ENLACE DE AYUDA */
 .contraseña-olvidada {
-  text-align: right;
-  margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin-bottom: 18px;
+}
+
+.remember-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--touch-target);
+    font-size: 0.88rem;
+    color: var(--login-muted);
+    cursor: pointer;
+    user-select: none;
+}
+
+.remember-label input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--login-dark);
+    cursor: pointer;
+    margin: 0;
 }
 
 .contraseña-olvidada a {
-  font-size: 13px;
-  color: #1b1b1b;
-  text-decoration: none;
-  font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--login-text);
+    text-decoration: none;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
 }
 
 .contraseña-olvidada a:hover {
-  text-decoration: underline;
+    text-decoration: underline;
 }
 
-/*ESTILO BOTON DE INICIAR SESIÓN*/
+/* BOTÓN DE INICIAR SESIÓN */
 .btn-submit {
-  width: 100%;
-  padding: 12px;
-  background-color: #222523;    
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.3s;
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 16px;
+    background-color: var(--login-dark);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.25s ease;
 }
 
 .btn-submit:hover {
-  background-color: #223520;    
+    background-color: var(--login-dark-hover);
 }
 
-
-/*ESTILO DEL DIVISOR*/
+/* DIVISOR */
 .divisor {
-  border: none;
-  border-top: 1px solid #e1e8ed;
-  margin: 25px 0 20px 0;
+    border: none;
+    border-top: 1px solid #e1e8ed;
+    margin: 22px 0 18px 0;
 }
 
-/*ESTILO DEL LINK DEL REGISTRO*/
+/* LINK DE REGISTRO Y RETORNO */
 .registro-link {
-  text-align: center;
-  font-size: 14px;
-  color: #1d1e1f;
-  
+    text-align: center;
+    font-size: 0.9rem;
+    color: #1d1e1f;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px 6px;
 }
 
 .registro-link a {
-  color: #151615;
-  text-decoration: none;
-  font-weight: 600;
+    color: #151615;
+    text-decoration: none;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    padding: 0 4px;
 }
 
 .registro-link a:hover {
-  text-decoration: underline;
+    text-decoration: underline;
+}
+
+.login-back-home {
+    text-align: center;
+    margin-top: 8px;
+}
+
+.login-back-home a {
+    color: var(--login-muted);
+    font-size: 0.88rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: var(--touch-target);
+    padding: 0 8px;
+}
+
+.login-back-home a:hover {
+    color: var(--login-text);
+}
+
+/* ==========================================================================
+   BREAKPOINTS RESPONSIVE LOGIN (<=1024px, <=768px, <=480px, <=360px)
+   ========================================================================== */
+@media (max-width: 1024px) {
+    body {
+        padding: max(18px, var(--safe-top)) max(16px, var(--safe-right)) max(22px, var(--safe-bottom)) max(16px, var(--safe-left));
+    }
+
+    header {
+        margin-bottom: 18px;
+    }
+}
+
+@media (max-width: 991px) {
+    .input-contenedor input[type="email"],
+    .input-contenedor input[type="password"],
+    .input-contenedor input[type="text"] {
+        font-size: 16px;
+    }
+}
+
+@media (max-height: 680px) {
+    body {
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 768px) {
+    body {
+        justify-content: flex-start;
+        padding: max(18px, var(--safe-top)) max(14px, var(--safe-right)) max(24px, var(--safe-bottom)) max(14px, var(--safe-left));
+    }
+
+    header {
+        margin-top: 0;
+        margin-bottom: 16px;
+    }
+
+    header img {
+        width: 92px;
+    }
+
+    .contenedor-header {
+        margin-bottom: 20px;
+    }
+
+    .input-contenedor {
+        margin-bottom: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: max(14px, var(--safe-top)) max(12px, var(--safe-right)) max(20px, var(--safe-bottom)) max(12px, var(--safe-left));
+    }
+
+    header {
+        margin-bottom: 12px;
+    }
+
+    header img {
+        width: 82px;
+        margin-bottom: 4px;
+    }
+
+    .contenedor-login {
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(139, 131, 131, 0.25);
+    }
+
+    .divisor {
+        margin: 18px 0 12px 0;
+    }
+}
+
+@media (max-width: 360px) {
+    body {
+        padding: max(12px, var(--safe-top)) max(8px, var(--safe-right)) max(18px, var(--safe-bottom)) max(8px, var(--safe-left));
+    }
+
+    header img {
+        width: 74px;
+    }
+
+    .contenedor-header h2 {
+        font-size: 1.3rem;
+    }
+
+    .contenedor-header h4 {
+        font-size: 0.86rem;
+    }
+
+    .contraseña-olvidada {
+        gap: 4px 8px;
+    }
 }
