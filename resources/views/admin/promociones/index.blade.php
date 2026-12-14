@@ -23,9 +23,14 @@
                 <h2 style="font-size:1.15rem; color:#111111; margin:0;">
                     <i class="fa-solid fa-tags" style="color:#e6a100;"></i> Listado de Cupones y Campañas
                 </h2>
-                <span style="font-size:0.84rem; font-weight:700; color:#6b7280;">
-                    Total: {{ $promociones->count() }} cupones
-                </span>
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <span class="badge badge-info" style="font-size:0.78rem;">
+                        <i class="fa-solid fa-envelope-circle-check"></i> {{ $suscriptoresActivosCount ?? 0 }} suscriptores activos
+                    </span>
+                    <span style="font-size:0.84rem; font-weight:700; color:#6b7280;">
+                        Total: {{ $promociones->count() }} cupones
+                    </span>
+                </div>
             </div>
 
             <div class="table-responsive">
@@ -75,6 +80,18 @@
                                     </span>
                                 </td>
                                 <td style="text-align:right; white-space:nowrap;">
+                                    @if($promo->estado === 'Activo')
+                                        <form action="{{ route('admin.promociones.enviar', $promo->id_promocion) }}" method="POST" style="display:inline;"
+                                              onsubmit="event.stopPropagation(); return confirm('¿Enviar el cupón {{ $promo->codigo_cupon }} por Gmail a los {{ $suscriptoresActivosCount ?? 0 }} suscriptores activos?');">
+                                            @csrf
+                                            <button type="submit" class="tg-btn-dark" style="padding:5px 10px; font-size:0.78rem; margin-right:4px;"
+                                                    onclick="event.stopPropagation();"
+                                                    title="Enviar cupón a suscriptores">
+                                                <i class="fa-solid fa-paper-plane"></i> Enviar cupón a suscriptores
+                                            </button>
+                                        </form>
+                                    @endif
+
                                     <button type="button" class="tg-btn-gold" style="padding:5px 10px; font-size:0.8rem; margin-right:4px;"
                                             onclick="event.stopPropagation(); cargarPromocionPorId({{ $promo->id_promocion }})">
                                         <i class="fa-solid fa-pen-to-square"></i>

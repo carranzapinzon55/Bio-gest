@@ -156,23 +156,94 @@
     </section>
 
     <!-- NEWSLETTER -->
-    <section class="newsletter">
+    <section class="newsletter" id="boletin-suscripcion">
         <div class="news-left">
             <div class="placeholder-box small-square">
                 <img src="{{ asset('assets/img/pro.jfif') }}" alt="Vuélvete pro" loading="lazy" decoding="async">
             </div>
             <div class="news-text">
                 <h3>Recibe novedades y promociones</h3>
-                <p>Suscríbete para recibir ofertas exclusivas y guías de cuidado</p>
+                <p>Suscríbete para recibir ofertas exclusivas, cupones de descuento y guías de cuidado</p>
             </div>
         </div>
-        <div class="news-form">
-            <input type="email" placeholder="Tu correo electrónico">
-            <button type="button">Suscribirme</button>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
+            <form class="news-form" id="newsletterForm" action="{{ route('suscribirse') }}" method="POST">
+                @csrf
+                <input type="email" name="correo" id="newsletterCorreo" value="{{ old('correo') }}" placeholder="Tu correo electrónico" required maxlength="150" aria-label="Correo electrónico para suscripción">
+                <button type="submit" id="newsletterSubmitBtn">Suscribirme</button>
+            </form>
+            <div id="newsletterFeedback" style="font-size:0.84rem; font-weight:600; min-height:18px; text-align:right;" aria-live="polite"></div>
         </div>
     </section>
 @endsection
 
 @push('scripts')
     <script src="{{ asset('assets/js/index_script.js') }}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('newsletterForm');
+            const input = document.getElementById('newsletterCorreo');
+            const btn = document.getElementById('newsletterSubmitBtn');
+            const feedback = document.getElementById('newsletterFeedback');
+            if (!form || !input || !btn || !feedback) return;
+
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+
+                const correo = input.value.trim();
+                if (!correo) {
+                    feedback.style.color = '#dc2626';
+                    feedback.textContent = 'Por favor ingresa tu correo electrónico.';
+                    return;
+                }
+
+                const originalText = btn.textContent;
+                btn.disabled = true;
+                btn.textContent = 'Enviando...';
+                feedback.style.color = '#64748b';
+                feedback.textContent = 'Registrando suscripción...';
+
+                try {
+                    const csrfToken = form.querySelector('input[name="_token"]')?.value
+                        || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
+                        || '';
+
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: JSON.stringify({ correo })
+                    });
+
+                    const data = await response.json();
+                    const type = data.type || (response.ok ? 'success' : 'error');
+                    const message = data.message || (response.ok ? '¡Suscripción completada!' : 'No pudimos completar tu suscripción.');
+
+                    feedback.style.color = type === 'error' ? '#dc2626' : (type === 'warning' ? '#b45309' : (type === 'info' ? '#0369a1' : '#15803d'));
+                    feedback.textContent = message;
+
+                    if (typeof window.showToast === 'function') {
+                        window.showToast(message, type === 'warning' ? 'info' : type);
+                    }
+
+                    if (response.ok && data.ok && !data.already_subscribed) {
+                        input.value = '';
+                    }
+                } catch (err) {
+                    feedback.style.color = '#dc2626';
+                    feedback.textContent = 'Ocurrió un error de conexión al enviar tu suscripción. Intenta de nuevo.';
+                    if (typeof window.showToast === 'function') {
+                        window.showToast('Error de conexión al suscribirte.', 'error');
+                    }
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = originalText;
+                }
+            });
+        });
+    </script>
 @endpush

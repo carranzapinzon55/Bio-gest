@@ -3,9 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Mail\CuponBienvenidaMail;
 use App\Models\Promocion;
+use App\Models\Suscriptor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 
 class PromocionAdminController extends Controller
@@ -16,7 +20,8 @@ class PromocionAdminController extends Controller
     public function index(): View
     {
         $promociones = Promocion::orderByDesc('id_promocion')->get();
-        return view('admin.promociones.index', compact('promociones'));
+        $suscriptoresActivosCount = Suscriptor::activos()->count();
+        return view('admin.promociones.index', compact('promociones', 'suscriptoresActivosCount'));
     }
 
     /**
@@ -90,6 +95,70 @@ class PromocionAdminController extends Controller
 
         return redirect()->route('admin.promociones.index')
             ->with('success', "El cupón '{$promocion->codigo_cupon}' ahora se encuentra {$nuevoEstado}.");
+    }
+
+    /**
+     * Difundir por Gmail un cupón activo a todos los suscriptores activos.
+     */
+    public function enviarASuscriptores(int $id_promocion): RedirectResponse
+    {
+        $promocion = Promocion::findOrFail($id_promocion);
+
+        if ($promocion->estado !== 'Activo') {
+            return redirect()->route('admin.promociones.index')
+                ->with('error', "El cupón '{$promocion->codigo_cupon}' está Inactivo. Actívalo antes de enviarlo a los suscriptores.");
+        }
+
+        if ($promocion->fecha_fin && $promocion->fecha_fin->isPast()) {
+            return redirect()->route('admin.promociones.index')
+                ->with('error', "El cupón '{$promocion->codigo_cupon}' ya venció el {$promocion->fecha_fin->format('d/m/Y')}. Actualiza su vigencia antes de difundirlo.");
+        }
+
+        $suscriptores = Suscriptor::activos()->get();
+        if ($suscriptores->isEmpty()) {
+            return redirect()->route('admin.promociones.index')
+                ->with('warning', 'No hay suscriptores activos registrados para enviar este cupón.');
+        }
+
+        if (
+            config('mail.default') === 'smtp'
+            && !app()->runningUnitTests()
+            && (empty(config('mail.mailers.smtp.username')) || empty(config('mail.mailers.smtp.password')))
+        ) {
+            return redirect()->route('admin.promociones.index')
+                ->with('error', 'No se pudo enviar la difusión porque faltan MAIL_USERNAME y MAIL_PASSWORD en el archivo .env.');
+        }
+
+        $enviados = 0;
+        $fallidos = 0;
+
+        foreach ($suscriptores as $suscriptor) {
+            try {
+                Mail::to($suscriptor->correo)->send(new CuponBienvenidaMail($promocion, true));
+                $suscriptor->update(['cupon_enviado' => $promocion->codigo_cupon]);
+                $enviados++;
+            } catch (\Throwable $e) {
+                $fallidos++;
+                Log::warning('Error al difundir promoción a suscriptor.', [
+                    'id_promocion' => $promocion->id_promocion,
+                    'correo'       => $suscriptor->correo,
+                    'error'        => $e->getMessage(),
+                ]);
+            }
+        }
+
+        if ($enviados === 0) {
+            return redirect()->route('admin.promociones.index')
+                ->with('error', "No fue posible enviar el cupón '{$promocion->codigo_cupon}' por SMTP. Verifica tu configuración de Gmail en .env.");
+        }
+
+        $mensaje = "Cupón '{$promocion->codigo_cupon}' enviado exitosamente a {$enviados} suscriptor(es) activo(s).";
+        if ($fallidos > 0) {
+            $mensaje .= " ({$fallidos} envío(s) fallaron; revisa el log para más detalles).";
+        }
+
+        return redirect()->route('admin.promociones.index')
+            ->with('success', $mensaje);
     }
 
     /**

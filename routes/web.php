@@ -23,6 +23,7 @@ use App\Http\Controllers\Admin\SeguridadAdminController;
 use App\Http\Controllers\Admin\ChatAdminController;
 use App\Http\Controllers\Admin\AjusteAdminController;
 use App\Http\Controllers\ReporteController;
+use App\Http\Controllers\SuscripcionController;
 
 /*
 |--------------------------------------------------------------------------
@@ -53,6 +54,7 @@ Route::get('/faq', [ContactoFaqController::class, 'faq'])->name('faq');
 Route::get('/api/chatbot-faq', [ContactoFaqController::class, 'chatbotQuery'])->name('faq.chatbot');
 Route::get('/contacto', [ContactoFaqController::class, 'contactoForm'])->name('contacto.index');
 Route::post('/contacto', [ContactoFaqController::class, 'enviarContacto'])->name('contacto.store');
+Route::post('/suscribirse', [SuscripcionController::class, 'store'])->name('suscribirse');
 
 /*
 |--------------------------------------------------------------------------
@@ -165,6 +167,7 @@ Route::middleware(['auth', 'role:Administrador'])->prefix('admin')->name('admin.
     Route::post('/promociones', [PromocionAdminController::class, 'store'])->name('promociones.store');
     Route::put('/promociones/{id_promocion}', [PromocionAdminController::class, 'update'])->name('promociones.update');
     Route::patch('/promociones/{id_promocion}/estado', [PromocionAdminController::class, 'toggleEstado'])->name('promociones.estado');
+    Route::post('/promociones/{id_promocion}/enviar-suscriptores', [PromocionAdminController::class, 'enviarASuscriptores'])->name('promociones.enviar');
     Route::delete('/promociones/{id_promocion}', [PromocionAdminController::class, 'destroy'])->name('promociones.destroy');
 
     // 8. Centro de Mensajes y Chatbot BIO-GEST

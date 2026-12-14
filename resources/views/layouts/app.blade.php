@@ -517,6 +517,18 @@
                     </div>
                 @endif
 
+                @if(session('warning'))
+                    <div class="alert-flash alert-warning">
+                        <span><i class="fa-solid fa-circle-exclamation"></i> {{ session('warning') }}</span>
+                    </div>
+                @endif
+
+                @if(session('info'))
+                    <div class="alert-flash alert-warning" style="background-color:#e0f2fe; color:#0369a1; border-left-color:#0284c7;">
+                        <span><i class="fa-solid fa-circle-info"></i> {{ session('info') }}</span>
+                    </div>
+                @endif
+
                 @if(session('error'))
                     <div class="alert-flash alert-error">
                         <span><i class="fa-solid fa-triangle-exclamation"></i> {{ session('error') }}</span>
@@ -623,6 +635,11 @@
             @if(session('warning'))
                 <div style="background:#fef3c7; color:#92400e; padding:12px 5%; text-align:center; font-weight:600; border-bottom:2px solid #fcd34d;">
                     <i class="fas fa-exclamation-circle"></i> {{ session('warning') }}
+                </div>
+            @endif
+            @if(session('info'))
+                <div style="background:#e0f2fe; color:#0369a1; padding:12px 5%; text-align:center; font-weight:600; border-bottom:2px solid #7dd3fc;">
+                    <i class="fas fa-info-circle"></i> {{ session('info') }}
                 </div>
             @endif
             @if(session('error'))

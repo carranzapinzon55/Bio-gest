@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
+use App\Mail\PedidoConfirmadoMail;
 use App\Models\Configuracion;
 use App\Models\DireccionUsuario;
 use App\Models\MovimientoInventario;
@@ -14,6 +15,8 @@ use App\Models\PromocionUsuario;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 
 class CheckoutController extends Controller
@@ -336,8 +339,32 @@ class CheckoutController extends Controller
                 return $nuevoPedido;
             });
 
+            // Enviar correo automático de confirmación al cliente (sin interrumpir la compra si SMTP falla)
+            $avisoCorreo = '';
+            if (!empty($usuario->correo)) {
+                try {
+                    if (
+                        config('mail.default') === 'smtp'
+                        && !app()->runningUnitTests()
+                        && (empty(config('mail.mailers.smtp.username')) || empty(config('mail.mailers.smtp.password')))
+                    ) {
+                        throw new \RuntimeException('Credenciales SMTP no configuradas en .env.');
+                    }
+
+                    $pedido->load(['detalles.producto', 'usuario']);
+                    Mail::to($usuario->correo)->send(new PedidoConfirmadoMail($pedido));
+                    $avisoCorreo = " Enviamos el resumen a {$usuario->correo}.";
+                } catch (\Throwable $mailException) {
+                    Log::warning('CheckoutController: No se pudo enviar el correo de confirmación del pedido.', [
+                        'id_pedido' => $pedido->id_pedido,
+                        'correo'    => $usuario->correo,
+                        'error'     => $mailException->getMessage(),
+                    ]);
+                }
+            }
+
             return redirect()->route('cliente.pedidos.index')
-                ->with('success', "¡Pedido #{$pedido->numero_pedido} confirmado y registrado con éxito! Tu dirección de entrega fue guardada y el inventario ha sido actualizado.")
+                ->with('success', "¡Pedido #{$pedido->numero_pedido} confirmado y registrado con éxito! Tu dirección de entrega fue guardada y el inventario ha sido actualizado.{$avisoCorreo}")
                 ->with('pedido_creado', $pedido->numero_pedido);
 
         } catch (\Exception $e) {
